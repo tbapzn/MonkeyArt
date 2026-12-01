@@ -1,0 +1,4 @@
+data/admin.json
+data/*.tmp
+uploads/
+__pycache__/

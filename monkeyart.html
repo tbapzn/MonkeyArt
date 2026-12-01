@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>MonkeyArt — Realizzo le tue idee</title>
+  <meta
+    name="description"
+    content="MonkeyArt realizza disegni, quadri, caricature, pirografie, incisioni su vetro e personalizzazioni. Contattaci per commissioni e preventivi."
+  />
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --black: #070605;
+      --gold: #c4a15a;
+      --gold-bright: #e8d09a;
+      --gold-dim: rgba(196, 161, 90, 0.34);
+      --white: #f7f3ec;
+      --muted: #c3b9aa;
+      --border: rgba(212, 175, 106, 0.38);
+      --safe-wa: 92px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: "Inter", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: var(--safe-wa);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; width: 100%; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    body.is-intro-locked { overflow: hidden; }
+    :focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    /* =========================
+       INTRO
+    ========================= */
+
+    .intro {
+      --intro-bg: #070605;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      background: var(--intro-bg);
+      perspective: 900px;
+      overflow: hidden;
+    }
+    .intro.is-done { pointer-events: none; }
+    .intro-void {
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at center, transparent 0%, transparent 8%, #000 42%, #000 100%);
+      opacity: 0;
+    }
+    .intro-tunnel {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+    .intro-ring {
+      position: absolute;
+      width: min(92vw, 920px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(196, 161, 90, 0.22);
+      opacity: 0;
+    }
+    .intro-ring:nth-child(2) { width: min(70vw, 700px); }
+    .intro-ring:nth-child(3) { width: min(48vw, 480px); }
+    .intro-ring:nth-child(4) { width: min(28vw, 280px); }
+    .intro-logo-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .intro-logo { width: min(72vw, 480px); height: auto; background: var(--intro-bg); }
+    .intro-credit {
+      color: rgba(244, 238, 228, 0.72);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    .intro-credit a { color: var(--gold-bright); }
+    .intro-fade { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 3; pointer-events: none; }
+    .intro.is-playing .intro-logo-wrap {
+      animation: introLogoOpen 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 introLogoTunnel 1.85s cubic-bezier(0.55, 0.05, 0.85, 0.2) 1.35s forwards;
+    }
+    .intro.is-playing .intro-void { animation: introVoid 2.1s cubic-bezier(0.4, 0, 0.2, 1) 1.2s forwards; }
+    .intro.is-playing .intro-ring:nth-child(1) { animation: introRing 2s cubic-bezier(0.45, 0, 0.2, 1) 1.15s forwards; }
+    .intro.is-playing .intro-ring:nth-child(2) { animation: introRing 2s cubic-bezier(0.45, 0, 0.2, 1) 1.22s forwards; }
+    .intro.is-playing .intro-ring:nth-child(3) { animation: introRing 2s cubic-bezier(0.45, 0, 0.2, 1) 1.29s forwards; }
+    .intro.is-playing .intro-ring:nth-child(4) { animation: introRing 2s cubic-bezier(0.45, 0, 0.2, 1) 1.36s forwards; }
+    .intro.is-playing .intro-fade { animation: introBlackout 0.85s ease-in 2.75s forwards; }
+    .intro.is-exit { animation: introReveal 0.95s ease-out forwards; }
+    @keyframes introLogoOpen {
+      0% { opacity: 0; transform: scale(0.72); filter: blur(8px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    @keyframes introLogoTunnel {
+      0% { opacity: 1; transform: scale(1) translateZ(0); }
+      100% { opacity: 0; transform: scale(0.08) translateZ(-920px); }
+    }
+    @keyframes introRing {
+      0% { opacity: 0; transform: translateZ(40px) scale(1.4); }
+      20% { opacity: 0.55; }
+      100% { opacity: 0; transform: translateZ(-1100px) scale(0.05); }
+    }
+    @keyframes introVoid {
+      0% { opacity: 0; transform: scale(0.55); }
+      100% { opacity: 1; transform: scale(2.4); }
+    }
+    @keyframes introBlackout { to { opacity: 1; } }
+    @keyframes introReveal { to { opacity: 0; visibility: hidden; } }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(7,6,5,0.92), rgba(7,6,5,0));
+    }
+    header.is-scrolled {
+      background: rgba(7, 6, 5, 0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gold-dim);
+    }
+    .logo-img { height: 40px; width: auto; }
+
+    nav {
+      display: none;
+      position: absolute;
+      top: 64px;
+      right: 12px;
+      left: 12px;
+      flex-direction: column;
+      background: rgba(10, 8, 7, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      z-index: 51;
+    }
+    nav.is-open { display: flex; }
+    nav a {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--gold-dim);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .nav-whatsapp {
+      margin: 8px;
+      justify-content: center;
+      display: flex;
+      gap: 8px;
+      border: 1px solid var(--gold);
+      border-bottom: 1px solid var(--gold) !important;
+      color: var(--gold-bright);
+    }
+
+    .menu-toggle {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      position: relative;
+    }
+    .menu-toggle span,
+    .menu-toggle span::before,
+    .menu-toggle span::after {
+      position: absolute;
+      left: 12px;
+      width: 18px;
+      height: 1.6px;
+      background: var(--gold-bright);
+    }
+    .menu-toggle span { top: 21px; }
+    .menu-toggle span::before { content: ""; top: -7px; }
+    .menu-toggle span::after { content: ""; top: 7px; }
+
+    /* =========================
+       BUTTONS
+    ========================= */
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 14px 22px;
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: 0.25s ease;
+    }
+    .button-primary { background: var(--gold); color: #120e0b; }
+    .button-outline { color: var(--gold-bright); }
+
+    /* =========================
+       HERO
+    ========================= */
+
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: flex-end;
+      padding: 88px 0 56px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: #070605;
+    }
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 42% 32%;
+    }
+    .hero-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(7,6,5,0.18) 0%, rgba(7,6,5,0.22) 36%, rgba(7,6,5,0.88) 78%, #070605 100%),
+        linear-gradient(90deg, rgba(7,6,5,0.62) 0%, rgba(7,6,5,0.08) 52%, transparent 100%);
+    }
+    .splatter-hero {
+      position: absolute;
+      right: -10%;
+      top: -8%;
+      width: 80%;
+      height: 70%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      background:
+        radial-gradient(circle at 70% 20%, rgba(226, 60, 255, 0.45), transparent 22%),
+        radial-gradient(circle at 88% 48%, rgba(62, 203, 255, 0.4), transparent 18%),
+        radial-gradient(circle at 78% 72%, rgba(255, 122, 26, 0.42), transparent 20%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      padding-bottom: 8px;
+    }
+    .eyebrow {
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1, h2 {
+      font-family: "Playfair Display", serif;
+      font-weight: 600;
+      line-height: 1.08;
+    }
+    h1 {
+      font-size: clamp(2.55rem, 9vw, 4.6rem);
+      text-transform: uppercase;
+      text-shadow: 0 8px 28px rgba(0,0,0,0.55);
+    }
+    .hero-description {
+      margin: 16px 0 22px;
+      max-width: 34ch;
+      color: #eee6da;
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+    .hero-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 280px;
+    }
+    .hero-buttons .button { width: 100%; }
+
+    .scroll-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      z-index: 2;
+      transform: translateX(-50%);
+      color: var(--gold-bright);
+      font-size: 1.2rem;
+      animation: bob 1.8s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translate(-50%, 0); opacity: 0.7; }
+      50% { transform: translate(-50%, 6px); opacity: 1; }
+    }
+
+    .kicker {
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .kicker::before, .kicker::after { content: "—"; margin: 0 6px; opacity: 0.7; }
+
+    section { padding: 42px 0; }
+    .center-copy { text-align: center; margin-bottom: 22px; }
+    .center-copy h2 { font-size: clamp(1.8rem, 6.4vw, 2.8rem); text-transform: uppercase; }
+
+    /* =========================
+       4 CATEGORIES
+    ========================= */
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .cat-card {
+      display: grid;
+      grid-template-columns: 54px 1fr 22px;
+      align-items: center;
+      gap: 8px;
+      min-height: 88px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #171412, #100e0c);
+    }
+    .cat-card-aceo {
+      grid-column: 1 / -1;
+      grid-template-columns: 72px 1fr 26px;
+      min-height: 108px;
+      padding: 14px 16px;
+      gap: 12px;
+    }
+    .cat-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0a0908;
+    }
+    .cat-card-aceo .cat-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+    }
+    .cat-thumb img,
+    .cat-thumb .viz { width: 100%; height: 100%; object-fit: cover; }
+    .cat-card h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 0.96rem;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .cat-card-aceo h3 { font-size: 1.18rem; }
+    .cat-card p { color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
+    .cat-card-aceo p { font-size: 0.88rem; }
+    .cat-go {
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+      font-size: 0.75rem;
+    }
+    .cat-card-aceo .cat-go { width: 26px; height: 26px; }
+    .viz {
+      display: grid;
+      place-items: center;
+      background: repeating-linear-gradient(90deg, #6b4a2e 0 3px, #8a6240 3px 8px);
+    }
+
+    /* =========================
+       FEATURED ZONES
+    ========================= */
+
+    .work-zone {
+      scroll-margin-top: 84px;
+      padding: 26px 0 8px;
+      border-top: 1px solid var(--border);
+    }
+    .zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .zone-kicker {
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .zone-head h3 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+    }
+    .zone-head p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .zone-count {
+      flex: none;
+      color: var(--gold-bright);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .zone-empty {
+      flex: 0 0 calc(100% - 52px);
+      width: 100%;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      line-height: 1.5;
+    }
+
+    .rail-frame {
+      position: relative;
+      margin-right: -16px;
+    }
+    .rail {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 48px 16px 2px;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .rail::-webkit-scrollbar { height: 0; }
+    .rail-card {
+      flex: 0 0 min(72vw, 250px);
+      scroll-snap-align: start;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0a0908;
+      position: relative;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      color: inherit;
+    }
+    .rail-card img {
+      aspect-ratio: 4 / 5;
+      height: auto;
+      object-fit: cover;
+      object-position: center 32%;
+      transition: transform 0.4s ease;
+    }
+    .rail-card:hover img { transform: scale(1.04); }
+    .rail-card::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 46%;
+      background: linear-gradient(180deg, transparent, rgba(7,6,5,0.92));
+      pointer-events: none;
+    }
+    .rail-card span {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 1;
+      font-family: "Playfair Display", serif;
+      font-size: 1.08rem;
+      line-height: 1.2;
+      text-shadow: 0 2px 10px #000;
+    }
+    .rail-nav {
+      position: absolute;
+      top: 42%;
+      z-index: 2;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      background: rgba(7,6,5,0.78);
+      color: var(--gold-bright);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      backdrop-filter: blur(8px);
+    }
+    .rail-nav[hidden] { display: none; }
+    .rail-prev { left: -6px; }
+    .rail-next { right: 28px; }
+
+    .work-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: grid;
+      place-items: end center;
+      padding: 16px 16px calc(16px + var(--safe-wa));
+    }
+    .work-sheet[hidden] { display: none; }
+    .work-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 6, 5, 0.42);
+    }
+    .work-sheet-card {
+      position: relative;
+      z-index: 1;
+      width: min(720px, 100%);
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(165deg, #1a1512 0%, #100e0c 100%);
+      box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+    }
+    .work-sheet-thumb {
+      width: 96px;
+      height: 120px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0a0908;
+    }
+    .work-sheet-thumb img { height: 100%; object-fit: cover; }
+    .work-sheet-copy { min-width: 0; }
+    .work-sheet-kicker {
+      color: var(--gold);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .work-sheet-card h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 1.28rem;
+      margin: 4px 0 6px;
+    }
+    .work-sheet-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-style: italic;
+      line-height: 1.5;
+    }
+    .work-sheet-meta {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+    .work-sheet-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .work-sheet-actions .button {
+      min-height: 42px;
+      padding: 10px 14px;
+      font-size: 0.72rem;
+    }
+    .work-sheet-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--gold-bright);
+    }
+
+    /* =========================
+       WHATSAPP BANNER + METHOD
+    ========================= */
+
+    .wa-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(160deg, #171310, #0c0a09);
+    }
+    .wa-banner h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 1.28rem;
+      margin: 6px 0 6px;
+    }
+    .wa-banner p { color: var(--muted); font-size: 0.95rem; }
+    .wa-banner .button { width: 100%; }
+
+    .method-compact {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .method-compact .step-icon {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 8px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+    }
+    .method-compact h3 {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .method-compact p { color: var(--muted); font-size: 0.75rem; line-height: 1.35; }
+
+    /* =========================
+       FINAL + FOOTER
+    ========================= */
+
+    .final-cta {
+      text-align: center;
+      padding: 56px 0 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .final-cta h2 {
+      font-size: clamp(1.7rem, 6.5vw, 2.8rem);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .final-cta p { color: var(--muted); font-size: 1.02rem; margin-bottom: 20px; }
+    .splatter-footer {
+      position: absolute;
+      inset: auto 0 -30% 0;
+      height: 220px;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      background:
+        radial-gradient(circle at 12% 70%, rgba(226, 60, 255, 0.7), transparent 22%),
+        radial-gradient(circle at 30% 90%, rgba(255, 122, 26, 0.65), transparent 20%),
+        radial-gradient(circle at 80% 70%, rgba(62, 203, 255, 0.5), transparent 22%);
+    }
+
+    footer {
+      padding: 18px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      border-top: 1px solid var(--gold-dim);
+    }
+    footer strong { color: var(--gold); font-family: "Playfair Display", serif; }
+    .footer-brand { display: flex; align-items: center; gap: 10px; }
+    .footer-brand img { width: auto; height: 26px; }
+    .footer-credit a { color: var(--gold); }
+
+    .wa-float {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 45;
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #25d366;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+
+    /* =========================
+       TABLET / DESKTOP
+    ========================= */
+
+    @media (min-width: 760px) {
+      body { font-size: 17px; }
+      .wrap { width: min(1120px, calc(100% - 48px)); }
+      header { padding: 14px 28px; }
+      .menu-toggle { display: none; }
+      nav {
+        display: flex;
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: 22px;
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      nav a {
+        padding: 0;
+        border: 0;
+        font-size: 0.78rem;
+        opacity: 0.85;
+      }
+      .nav-whatsapp {
+        margin: 0;
+        padding: 10px 14px !important;
+        border-radius: 4px;
+      }
+      .hero {
+        align-items: center;
+        padding: 110px 0 70px;
+      }
+      .hero-bg img { object-position: 74% 30%; }
+      .hero-bg::after {
+        background:
+          linear-gradient(90deg, rgba(7,6,5,0.92) 0%, rgba(7,6,5,0.55) 38%, rgba(7,6,5,0.08) 68%),
+          linear-gradient(180deg, transparent 70%, #070605 100%);
+      }
+      .hero-buttons {
+        flex-direction: row;
+        max-width: none;
+      }
+      .hero-buttons .button { width: auto; min-width: 210px; }
+      .cat-grid { grid-template-columns: repeat(3, 1fr); }
+      .cat-card { grid-template-columns: 70px 1fr 24px; }
+      .cat-card-aceo {
+        width: min(100%, 620px);
+        justify-self: center;
+        grid-template-columns: 88px 1fr 28px;
+        min-height: 118px;
+        padding: 16px 20px;
+      }
+      .cat-card-aceo .cat-thumb { width: 88px; height: 88px; }
+      .cat-card-aceo h3 { font-size: 1.32rem; }
+      .wa-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 28px;
+      }
+      .wa-banner .button { width: auto; }
+      .rail-frame { margin-right: 0; }
+      .rail { padding-right: 8px; }
+      .rail-card { flex-basis: 240px; }
+      .rail-prev { left: -18px; }
+      .rail-next { right: -18px; }
+      .work-sheet { place-items: end center; padding-bottom: 28px; }
+      .work-sheet-card { grid-template-columns: 132px 1fr; gap: 18px; padding: 18px; }
+      .work-sheet-thumb { width: 132px; height: 164px; }
+      footer { flex-direction: row; justify-content: space-between; text-align: left; }
+      .wa-float { width: auto; height: auto; padding: 13px 16px; border-radius: 999px; display: inline-flex; gap: 8px; }
+      .wa-float::after { content: "WhatsApp"; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro, .intro *, .scroll-hint { animation: none !important; }
+      .intro.is-exit { display: none; }
+      .rail { scroll-behavior: auto; }
+      .rail-card:hover img { transform: none; }
+    }
+  </style>
+</head>
+
+<body class="is-intro-locked">
+
+  <div class="intro" id="site-intro" aria-hidden="true">
+    <div class="intro-void"></div>
+    <div class="intro-tunnel">
+      <div class="intro-ring"></div>
+      <div class="intro-ring"></div>
+      <div class="intro-ring"></div>
+      <div class="intro-ring"></div>
+    </div>
+    <div class="intro-logo-wrap">
+      <img src="logo-monkeyart.png" alt="" class="intro-logo" />
+      <p class="intro-credit">
+        created by
+        <a href="https://www.instagram.com/tobia.tpg" target="_blank" rel="noopener noreferrer">TBAPZN</a>
+      </p>
+    </div>
+    <div class="intro-fade"></div>
+  </div>
+
+  <header>
+    <a href="#" class="logo" aria-label="MonkeyArt home">
+      <img src="logo-monkeyart.png" alt="MonkeyArt" class="logo-img" />
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Apri menu" aria-expanded="false"><span></span></button>
+    <nav>
+      <a href="#servizi">Servizi</a>
+      <a href="#opere">Opere</a>
+      <a href="#commissioni">Commissioni</a>
+      <a href="#contatti">Contatti</a>
+      <a href="https://wa.me/393492819854" target="_blank" rel="noopener noreferrer" class="nav-whatsapp js-wa" data-wa="Ciao MonkeyArt! Vorrei info su un'opera o una commissione.">WhatsApp</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"><img id="hero-photo" src="quadroP1.jpg" alt="" /></div>
+      <div class="splatter-hero" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="hero-content">
+          <div class="eyebrow">Arte · Creatività · Personalizzazione</div>
+          <h1>Realizzo<br />le tue idee.</h1>
+          <p class="hero-description">
+            Creo quadri, ritratti e oggetti personalizzati.
+            Trasformo le tue idee in creazioni artistiche uniche, realizzate a mano.
+          </p>
+          <div class="hero-buttons">
+            <a href="#opere" class="button button-primary">Scopri le creazioni →</a>
+            <a href="#commissioni" class="button button-outline">Contattami</a>
+          </div>
+        </div>
+      </div>
+      <a href="#servizi" class="scroll-hint" aria-label="Scorri">⌄</a>
+    </section>
+
+    <section id="servizi">
+      <div class="wrap">
+        <div class="center-copy">
+          <div class="kicker">Cosa realizzo</div>
+          <h2>Dall’idea all’opera</h2>
+        </div>
+        <div class="cat-grid">
+          <a href="aceo-binder.html" class="cat-card cat-card-aceo">
+            <div class="cat-thumb"><img src="quadro3.jpg" alt="" /></div>
+            <div>
+              <h3>MonkeyCEO - ACEO card</h3>
+              <p>Sfoglia il raccoglitore.</p>
+            </div>
+            <span class="cat-go">→</span>
+          </a>
+          <a href="#zona-quadri" class="cat-card">
+            <div class="cat-thumb"><img src="quadroP2.jpg" alt="" /></div>
+            <div>
+              <h3>Quadri e ritratti</h3>
+              <p>Opere uniche su tela.</p>
+            </div>
+            <span class="cat-go">→</span>
+          </a>
+          <a href="#zona-oggetti" class="cat-card">
+            <div class="cat-thumb"><img src="quadro4.jpg" alt="" /></div>
+            <div>
+              <h3>Oggetti personalizzati</h3>
+              <p>Maglie, zainetti e altro.</p>
+            </div>
+            <span class="cat-go">→</span>
+          </a>
+          <a href="#zona-decorazioni" class="cat-card">
+            <div class="cat-thumb">
+              <div class="viz" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+                  <path d="M32 58V28" stroke="#2b1a0e" stroke-width="3"/>
+                  <path d="M32 30c-10-2-16-10-18-18 8 2 14 2 18 8 4-6 10-6 18-8-2 8-8 16-18 18z" fill="#2b1a0e"/>
+                </svg>
+              </div>
+            </div>
+            <div>
+              <h3>Decorazioni artistiche</h3>
+              <p>Legno, vetro e altro.</p>
+            </div>
+            <span class="cat-go">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="opere">
+      <div class="wrap">
+        <div class="center-copy">
+          <div class="kicker">Opere in evidenza</div>
+          <h2>Le mie creazioni</h2>
+        </div>
+        <p class="zone-empty" id="catalog-error" role="status" hidden>
+          La collezione non è al momento disponibile. Riprova più tardi.
+        </p>
+
+        <article class="work-zone" id="zona-quadri" aria-labelledby="zona-quadri-title">
+          <div class="zone-head">
+            <div>
+              <p class="zone-kicker">01 — Su tela</p>
+              <h3 id="zona-quadri-title">Quadri e ritratti</h3>
+              <p>Opere uniche su tela.</p>
+            </div>
+            <span class="zone-count" data-count="quadri"></span>
+          </div>
+          <div class="rail-frame">
+            <button type="button" class="rail-nav rail-prev" data-rail="quadri" data-dir="-1" aria-label="Opere precedenti" hidden>‹</button>
+            <div class="rail" data-zone="quadri" aria-label="Quadri e ritratti"></div>
+            <button type="button" class="rail-nav rail-next" data-rail="quadri" data-dir="1" aria-label="Opere successive" hidden>›</button>
+          </div>
+        </article>
+
+        <article class="work-zone" id="zona-oggetti" aria-labelledby="zona-oggetti-title">
+          <div class="zone-head">
+            <div>
+              <p class="zone-kicker">02 — Su misura</p>
+              <h3 id="zona-oggetti-title">Oggetti personalizzati</h3>
+              <p>Maglie, zainetti e altro.</p>
+            </div>
+            <span class="zone-count" data-count="oggetti"></span>
+          </div>
+          <div class="rail-frame">
+            <button type="button" class="rail-nav rail-prev" data-rail="oggetti" data-dir="-1" aria-label="Opere precedenti" hidden>‹</button>
+            <div class="rail" data-zone="oggetti" aria-label="Oggetti personalizzati"></div>
+            <button type="button" class="rail-nav rail-next" data-rail="oggetti" data-dir="1" aria-label="Opere successive" hidden>›</button>
+          </div>
+        </article>
+
+        <article class="work-zone" id="zona-decorazioni" aria-labelledby="zona-decorazioni-title">
+          <div class="zone-head">
+            <div>
+              <p class="zone-kicker">03 — Su legno e vetro</p>
+              <h3 id="zona-decorazioni-title">Decorazioni artistiche</h3>
+              <p>Legno, vetro e altro.</p>
+            </div>
+            <span class="zone-count" data-count="decorazioni"></span>
+          </div>
+          <div class="rail-frame">
+            <button type="button" class="rail-nav rail-prev" data-rail="decorazioni" data-dir="-1" aria-label="Opere precedenti" hidden>‹</button>
+            <div class="rail" data-zone="decorazioni" aria-label="Decorazioni artistiche"></div>
+            <button type="button" class="rail-nav rail-next" data-rail="decorazioni" data-dir="1" aria-label="Opere successive" hidden>›</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="commissioni">
+      <div class="wrap">
+        <div class="method-compact" aria-label="Come lavoro">
+          <div>
+            <div class="step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12c.6.6 1 1.5 1 2.4V18h6v-1.6c0-.9.4-1.8 1-2.4A7 7 0 0 0 12 2z"/></svg>
+            </div>
+            <h3>1. Idea</h3>
+            <p>Mi racconti il progetto.</p>
+          </div>
+          <div>
+            <div class="step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20 16 8l4 4L8 24H4v-4z"/></svg>
+            </div>
+            <h3>2. Creazione</h3>
+            <p>Do forma all’idea.</p>
+          </div>
+          <div>
+            <div class="step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            </div>
+            <h3>3. Risultato</h3>
+            <p>Opera unica, tua.</p>
+          </div>
+        </div>
+
+        <div class="wa-banner">
+          <div>
+            <div class="kicker" style="text-align:left;margin:0;">Commissioni</div>
+            <h3>Vuoi un’opera personalizzata?</h3>
+            <p>Contattami per un progetto su misura.</p>
+          </div>
+          <a
+            class="button button-outline js-wa"
+            href="https://wa.me/393492819854"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-wa="Ciao MonkeyArt! Vorrei commissionare un'opera personalizzata. Possiamo parlare di soggetto e preventivo?"
+          >Scrivimi su WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contatti" class="final-cta">
+      <div class="splatter-footer" aria-hidden="true"></div>
+      <div class="wrap" style="position:relative;z-index:1;">
+        <h2>La tua opera, la mia visione.</h2>
+        <p>Raccontami la tua idea e realizziamola insieme.</p>
+        <a
+          class="button button-primary js-wa"
+          href="https://wa.me/393492819854"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-wa="Ciao MonkeyArt! Vorrei info su un'opera o una commissione."
+        >Contattami ora →</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="work-sheet" id="work-sheet" hidden>
+    <div class="work-sheet-backdrop" data-close-sheet></div>
+    <div class="work-sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <button type="button" class="work-sheet-close" data-close-sheet aria-label="Chiudi">×</button>
+      <div class="work-sheet-thumb"><img id="sheet-image" alt="" /></div>
+      <div class="work-sheet-copy">
+        <div class="work-sheet-kicker" id="sheet-note"></div>
+        <h3 id="sheet-title"></h3>
+        <p id="sheet-caption"></p>
+        <div class="work-sheet-meta">
+          <span id="sheet-price"></span>
+          <span id="sheet-index"></span>
+        </div>
+        <div class="work-sheet-actions">
+          <a class="button button-primary" id="sheet-wa" target="_blank" rel="noopener noreferrer">La voglio su WhatsApp</a>
+          <a class="button button-outline" href="#commissioni" data-close-sheet>Commissione simile</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a
+    class="wa-float js-wa"
+    href="https://wa.me/393492819854"
+    target="_blank"
+    rel="noopener noreferrer"
+    data-wa="Ciao MonkeyArt! Vorrei info su un'opera o una commissione."
+    aria-label="Scrivi su WhatsApp"
+  >
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.5 3.5A11 11 0 0 0 2.1 16.7L1 23l6.5-1.1A11 11 0 0 0 20.5 3.5zm-8.5 17a9 9 0 0 1-4.6-1.3l-.3-.2-3.9.7.7-3.8-.2-.3A9 9 0 1 1 12 20.5zm5-6.7c-.3-.1-1.6-.8-1.9-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7.4 7.4 0 0 1-2.2-1.3 8.1 8.1 0 0 1-1.5-1.9c-.2-.3 0-.4.1-.6l.5-.6c.1-.2.1-.3 0-.5l-.9-2.1c-.2-.5-.5-.4-.6-.4h-.5c-.2 0-.5.1-.7.3s-1 1-1 2.4 1 2.8 1.1 3 .8 1.9 3.1 3.1a13.5 13.5 0 0 0 1.9.8 4.5 4.5 0 0 0 2.1.1c.6-.1 1.6-.7 1.8-1.3s.2-1.2.2-1.3-.2-.2-.4-.3z"/>
+    </svg>
+  </a>
+
+  <footer>
+    <div class="footer-brand">
+      <img src="logo-monkeyart.png" alt="MonkeyArt" />
+      <span>© 2026 <strong>MonkeyArt</strong></span>
+    </div>
+    <span>Arte originale </span>
+    <span class="footer-credit">
+      created by
+      <a href="https://www.instagram.com/tobia.tpg" target="_blank" rel="noopener noreferrer">TBAPZN</a>
+    </span>
+  </footer>
+
+  <script>
+    const WA_BASE = "https://wa.me/393492819854";
+    const header = document.querySelector("header");
+    const intro = document.getElementById("site-intro");
+    const nav = document.querySelector("nav");
+    const menuToggle = document.querySelector(".menu-toggle");
+    const ZONES = ["quadri", "oggetti", "decorazioni"];
+    const ZONE_LABELS = {
+      quadri: "Quadri e ritratti",
+      oggetti: "Oggetti personalizzati",
+      decorazioni: "Decorazioni artistiche",
+    };
+    const worksById = new Map();
+    const sheet = document.getElementById("work-sheet");
+
+    function waLink(text) {
+      return `${WA_BASE}?text=${encodeURIComponent(text)}`;
+    }
+
+    document.querySelectorAll(".js-wa").forEach((link) => {
+      const text = link.getAttribute("data-wa");
+      if (!text) return;
+      link.href = waLink(text);
+    });
+
+    function sortedCollection(items) {
+      return items
+        .filter((item) => item.type === "collezione" && item.available !== false && item.src)
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
+    }
+
+    function sectionOf(item) {
+      return ZONES.includes(item.section) ? item.section : "quadri";
+    }
+
+    function inquireMessage(item) {
+      return `Ciao MonkeyArt! Sono interessato all'opera «${item.title}»${item.price ? ` (${item.price})` : ""}. È ancora disponibile?`;
+    }
+
+    function updateRailNav(zone) {
+      const rail = document.querySelector(`[data-zone="${zone}"]`);
+      if (!rail) return;
+      const max = Math.max(0, rail.scrollWidth - rail.clientWidth - 4);
+      const prev = document.querySelector(`.rail-prev[data-rail="${zone}"]`);
+      const next = document.querySelector(`.rail-next[data-rail="${zone}"]`);
+      if (prev) prev.hidden = rail.scrollLeft <= 4;
+      if (next) next.hidden = rail.scrollLeft >= max;
+    }
+
+    function renderCatalog(items) {
+      const works = sortedCollection(items);
+      worksById.clear();
+      ZONES.forEach((zone) => {
+        const rail = document.querySelector(`[data-zone="${zone}"]`);
+        const count = document.querySelector(`[data-count="${zone}"]`);
+        if (!rail) return;
+        const zoneWorks = works.filter((item) => sectionOf(item) === zone);
+        if (count) {
+          count.textContent = zoneWorks.length
+            ? `${zoneWorks.length} ${zoneWorks.length === 1 ? "opera" : "opere"}`
+            : "";
+        }
+        rail.innerHTML = "";
+        if (!zoneWorks.length) {
+          rail.innerHTML = `<p class="zone-empty">Nessuna opera in questa sezione, per ora.</p>`;
+          updateRailNav(zone);
+          return;
+        }
+        zoneWorks.forEach((item, index) => {
+          worksById.set(item.id, { ...item, zone, index, total: zoneWorks.length });
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "rail-card";
+          card.dataset.id = item.id;
+          card.innerHTML = `<img loading="lazy" alt=""><span></span>`;
+          card.querySelector("img").src = item.src;
+          card.querySelector("img").alt = item.title;
+          card.querySelector("span").textContent = item.title;
+          rail.appendChild(card);
+        });
+        rail.querySelectorAll("img").forEach((img) => {
+          if (!img.complete) img.addEventListener("load", () => updateRailNav(zone), { once: true });
+        });
+        requestAnimationFrame(() => updateRailNav(zone));
+      });
+    }
+
+    function openSheet(id) {
+      const item = worksById.get(id);
+      if (!item || !sheet) return;
+      document.getElementById("sheet-image").src = item.src;
+      document.getElementById("sheet-image").alt = item.title;
+      document.getElementById("sheet-note").textContent = item.note || ZONE_LABELS[item.zone];
+      document.getElementById("sheet-title").textContent = item.title;
+      const caption = document.getElementById("sheet-caption");
+      caption.textContent = item.caption || "";
+      caption.hidden = !item.caption;
+      document.getElementById("sheet-price").textContent = item.price || "Disponibile";
+      document.getElementById("sheet-index").textContent = `${String(item.index + 1).padStart(2, "0")} / ${String(item.total).padStart(2, "0")}`;
+      document.getElementById("sheet-wa").href = waLink(inquireMessage(item));
+      sheet.hidden = false;
+    }
+
+    function closeSheet() {
+      if (sheet) sheet.hidden = true;
+    }
+
+    document.getElementById("opere")?.addEventListener("click", (event) => {
+      const nav = event.target.closest("[data-rail][data-dir]");
+      if (nav) {
+        const rail = document.querySelector(`[data-zone="${nav.dataset.rail}"]`);
+        if (!rail) return;
+        const card = rail.querySelector(".rail-card");
+        const step = card ? card.getBoundingClientRect().width + 12 : 260;
+        rail.scrollBy({ left: Number(nav.dataset.dir) * step, behavior: "smooth" });
+        return;
+      }
+      const card = event.target.closest(".rail-card");
+      if (card?.dataset.id) openSheet(card.dataset.id);
+    });
+
+    ZONES.forEach((zone) => {
+      const rail = document.querySelector(`[data-zone="${zone}"]`);
+      rail?.addEventListener("scroll", () => updateRailNav(zone), { passive: true });
+    });
+    window.addEventListener("resize", () => ZONES.forEach(updateRailNav));
+
+    sheet?.addEventListener("click", (event) => {
+      if (event.target.closest("[data-close-sheet]")) closeSheet();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeSheet();
+    });
+
+    function applyHero(items) {
+      const photo = document.getElementById("hero-photo");
+      if (!photo) return;
+      const hero = (items || []).find((item) => item.hero && item.src);
+      photo.src = hero ? hero.src : "quadroP1.jpg";
+    }
+
+    fetch("/api/catalog")
+      .then((res) => {
+        if (!res.ok) throw new Error(`Catalogo non disponibile (${res.status})`);
+        return res.json();
+      })
+      .then((data) => {
+        const items = data.items || [];
+        applyHero(items);
+        renderCatalog(items);
+      })
+      .catch((error) => {
+        console.error("Impossibile caricare il catalogo.", error);
+        document.getElementById("catalog-error").hidden = false;
+      });
+
+    if (menuToggle && nav) {
+      menuToggle.addEventListener("click", () => {
+        const open = nav.classList.toggle("is-open");
+        menuToggle.setAttribute("aria-expanded", String(open));
+      });
+      nav.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          nav.classList.remove("is-open");
+          menuToggle.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 40);
+    });
+
+    function finishIntro() {
+      if (!intro || intro.classList.contains("is-exit")) return;
+      intro.classList.add("is-done", "is-exit");
+      document.body.classList.remove("is-intro-locked");
+      window.setTimeout(() => intro.remove(), 1000);
+      const hash = location.hash === "#collezione" ? "#opere" : location.hash;
+      if (hash && document.getElementById(hash.slice(1))) {
+        document.getElementById(hash.slice(1)).scrollIntoView({ block: "start" });
+      }
+    }
+
+    function startIntro() {
+      if (!intro) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finishIntro();
+        return;
+      }
+      requestAnimationFrame(() => intro.classList.add("is-playing"));
+      window.setTimeout(finishIntro, 3600);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startIntro);
+    } else {
+      startIntro();
+    }
+  </script>
+</body>
+</html>
