@@ -19,6 +19,8 @@ from urllib.request import Request, urlopen
 
 from flask import Flask, abort, jsonify, request, send_from_directory, session
 
+from image_processing import ImageProcessingError, optimize_image
+
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("MONKEYART_DATA_DIR", ROOT / "data")).resolve()
 UPLOAD_DIR = Path(os.environ.get("MONKEYART_UPLOAD_DIR", ROOT / "uploads")).resolve()
@@ -343,6 +345,10 @@ def upload_image():
         return jsonify({"error": "file troppo grande (massimo 12 MB)"}), 413
     if not _is_valid_image(image.filename, content):
         return jsonify({"error": "il file non sembra un'immagine valida"}), 400
+    try:
+        content, extension, content_type = optimize_image(image.filename, content)
+    except ImageProcessingError as exc:
+        return jsonify({"error": str(exc)}), 400
 
     if USE_SUPABASE:
         object_path = f"artworks/{uuid.uuid4().hex}{extension}"
@@ -352,7 +358,7 @@ def upload_image():
                 method="POST",
                 payload=content,
                 headers={
-                    "Content-Type": image_type[0],
+                    "Content-Type": content_type,
                     "x-upsert": "false",
                     "cache-control": "31536000",
                 },
@@ -360,7 +366,7 @@ def upload_image():
         except SupabaseError as exc:
             app.logger.exception("Unable to upload image.")
             return jsonify({"error": str(exc)}), 503
-        return jsonify({"src": _public_image_url(object_path)})
+        return jsonify({"src": _public_image_url(object_path), "format": extension.lstrip("."), "size": len(content)})
 
     filename = f"{int(time.time())}-{uuid.uuid4().hex[:12]}{extension}"
     try:
@@ -368,7 +374,7 @@ def upload_image():
     except OSError as exc:
         app.logger.exception("Unable to save local image.")
         return jsonify({"error": "impossibile salvare l'immagine"}), 500
-    return jsonify({"src": f"uploads/{filename}"})
+    return jsonify({"src": f"uploads/{filename}", "format": extension.lstrip("."), "size": len(content)})
 
 
 @app.get("/uploads/<path:filename>")
