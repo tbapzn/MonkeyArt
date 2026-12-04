@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MonkeyArt web app: public pages, admin API, and Supabase-backed catalog/media."""
+"""MonkeyArt: admin API with Cloudflare R2-backed catalog and images."""
 
 from __future__ import annotations
 
@@ -13,10 +13,11 @@ import time
 import uuid
 from functools import wraps
 from pathlib import Path
-from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
-from urllib.request import Request, urlopen
 
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
 from flask import Flask, abort, jsonify, request, send_from_directory, session
 
 from image_processing import ImageProcessingError, optimize_image
@@ -25,11 +26,8 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("MONKEYART_DATA_DIR", ROOT / "data")).resolve()
 UPLOAD_DIR = Path(os.environ.get("MONKEYART_UPLOAD_DIR", ROOT / "uploads")).resolve()
 CATALOG_PATH = DATA_DIR / "catalog.json"
+CATALOG_KEY = "catalog/site_catalog.json"
 
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
-SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY", "")
-SUPABASE_BUCKET = os.environ.get("SUPABASE_STORAGE_BUCKET", "artworks")
-USE_SUPABASE = bool(SUPABASE_URL and SUPABASE_SECRET_KEY)
 APP_ENV = os.environ.get("APP_ENV", "development").lower()
 ADMIN_PASSWORD = os.environ.get("MONKEYART_ADMIN_PASSWORD", "")
 SESSION_SECRET = os.environ.get("FLASK_SECRET_KEY", "")
@@ -37,10 +35,20 @@ MAX_UPLOAD_BYTES = 12 * 1024 * 1024
 PASSWORD_ITERATIONS = 600_000
 SESSION_TTL_SECONDS = 12 * 60 * 60
 
-if bool(SUPABASE_URL) != bool(SUPABASE_SECRET_KEY):
-    raise RuntimeError("Imposta sia SUPABASE_URL sia SUPABASE_SECRET_KEY.")
-if APP_ENV == "production" and not USE_SUPABASE:
-    raise RuntimeError("La produzione richiede la configurazione di Supabase.")
+R2_ENDPOINT = os.environ.get("R2_ENDPOINT", "").rstrip("/")
+R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID", "")
+R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "")
+R2_BUCKET = os.environ.get("R2_BUCKET", "artwork")
+R2_PUBLIC_BASE_URL = os.environ.get("R2_PUBLIC_BASE_URL", "").rstrip("/")
+_r2_settings = (R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BASE_URL)
+if any(_r2_settings) and not all(_r2_settings):
+    raise RuntimeError(
+        "Imposta R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY e R2_PUBLIC_BASE_URL."
+    )
+USE_R2 = all(_r2_settings)
+
+if APP_ENV == "production" and not USE_R2:
+    raise RuntimeError("In produzione configura Cloudflare R2 per catalogo e immagini.")
 if not ADMIN_PASSWORD and APP_ENV != "production" and __name__ == "__main__":
     from getpass import getpass
 
@@ -49,10 +57,14 @@ if not ADMIN_PASSWORD or len(ADMIN_PASSWORD) < 14:
     raise RuntimeError("Imposta MONKEYART_ADMIN_PASSWORD con almeno 14 caratteri.")
 if APP_ENV == "production" and not SESSION_SECRET:
     raise RuntimeError("In produzione imposta FLASK_SECRET_KEY nei Secrets dell'host.")
-if APP_ENV == "production" and not SUPABASE_URL.startswith("https://"):
-    raise RuntimeError("SUPABASE_URL deve usare HTTPS in produzione.")
-
-if not USE_SUPABASE:
+if USE_R2:
+    endpoint = urlparse(R2_ENDPOINT)
+    public_url = urlparse(R2_PUBLIC_BASE_URL)
+    if endpoint.scheme != "https" or not endpoint.hostname or not endpoint.hostname.endswith(".r2.cloudflarestorage.com"):
+        raise RuntimeError("R2_ENDPOINT deve essere l'endpoint S3 HTTPS del tuo account Cloudflare.")
+    if public_url.scheme != "https" or not public_url.hostname:
+        raise RuntimeError("R2_PUBLIC_BASE_URL deve essere un URL pubblico HTTPS (r2.dev o dominio personalizzato).")
+else:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -76,6 +88,17 @@ app.config.update(
     ).lower() == "true",
 )
 
+r2 = None
+if USE_R2:
+    r2 = boto3.client(
+        "s3",
+        endpoint_url=R2_ENDPOINT,
+        aws_access_key_id=R2_ACCESS_KEY_ID,
+        aws_secret_access_key=R2_SECRET_ACCESS_KEY,
+        region_name="auto",
+        config=Config(signature_version="s3v4", retries={"max_attempts": 3}),
+    )
+
 ALLOWED_IMAGE_TYPES = {
     ".jpg": ("image/jpeg", lambda data: data.startswith(b"\xff\xd8\xff")),
     ".jpeg": ("image/jpeg", lambda data: data.startswith(b"\xff\xd8\xff")),
@@ -86,116 +109,72 @@ ALLOWED_IMAGE_TYPES = {
 PUBLIC_EXTENSIONS = {".html", ".jpg", ".jpeg", ".png", ".webp", ".gif", ".ico"}
 
 
-class SupabaseError(RuntimeError):
-    """A safe-to-display error from the remote catalog or image store."""
-
-
-def _supabase_request(
-    path: str,
-    method: str = "GET",
-    payload: object | None = None,
-    headers: dict[str, str] | None = None,
-) -> bytes:
-    if not USE_SUPABASE:
-        raise SupabaseError("Supabase non è configurato.")
-    body = payload if isinstance(payload, bytes) else (
-        json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
-    )
-    request_headers = {
-        "apikey": SUPABASE_SECRET_KEY,
-    }
-    if SUPABASE_SECRET_KEY.startswith("eyJ"):
-        request_headers["Authorization"] = f"Bearer {SUPABASE_SECRET_KEY}"
-    if payload is not None and not isinstance(payload, bytes):
-        request_headers["Content-Type"] = "application/json"
-    if headers:
-        request_headers.update(headers)
-    req = Request(
-        f"{SUPABASE_URL}/{path.lstrip('/')}",
-        data=body,
-        headers=request_headers,
-        method=method,
-    )
-    try:
-        with urlopen(req, timeout=30) as response:
-            return response.read()
-    except HTTPError as exc:
-        logging.error("Supabase request failed with HTTP %s.", exc.code)
-        raise SupabaseError(f"Archivio remoto non disponibile (HTTP {exc.code}).") from exc
-    except URLError as exc:
-        logging.error("Supabase connection failed: %s", exc.reason)
-        raise SupabaseError("Impossibile raggiungere l'archivio remoto.") from exc
-
-
-def _write_catalog(items: list[dict]) -> None:
-    if USE_SUPABASE:
-        _supabase_request(
-            "rest/v1/site_catalog?on_conflict=id",
-            method="POST",
-            payload={"id": "main", "items": items},
-            headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
-        )
-        return
-
-    temp_path = CATALOG_PATH.with_suffix(".tmp")
-    with temp_path.open("w", encoding="utf-8") as handle:
-        json.dump({"items": items}, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
-    temp_path.replace(CATALOG_PATH)
-
-
 def _read_catalog() -> list[dict]:
-    if USE_SUPABASE:
-        response = _supabase_request("rest/v1/site_catalog?id=eq.main&select=items")
-        rows = json.loads(response or b"[]")
-        if rows:
-            items = rows[0].get("items", [])
-            if not isinstance(items, list):
-                raise SupabaseError("Il catalogo remoto ha un formato non valido.")
-            return items
-
-        seed = {"items": []}
-        if CATALOG_PATH.is_file():
-            with CATALOG_PATH.open("r", encoding="utf-8") as handle:
-                seed = json.load(handle)
-        items = seed.get("items", [])
-        if not isinstance(items, list):
-            raise SupabaseError("Il catalogo iniziale ha un formato non valido.")
-        _write_catalog(items)
-        return items
-
-    if not CATALOG_PATH.is_file():
-        return []
-    with CATALOG_PATH.open("r", encoding="utf-8") as handle:
-        catalog = json.load(handle)
-    items = catalog.get("items", [])
+    if USE_R2:
+        try:
+            response = r2.get_object(Bucket=R2_BUCKET, Key=CATALOG_KEY)
+        except ClientError as exc:
+            error = exc.response.get("Error", {})
+            if error.get("Code") in {"NoSuchKey", "404", "NotFound"}:
+                return []
+            app.logger.exception("Unable to read catalog from R2.")
+            raise RuntimeError("Catalogo Cloudflare non disponibile.") from exc
+        try:
+            catalog = json.loads(response["Body"].read())
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise RuntimeError("Il catalogo R2 ha un formato non valido.") from exc
+    else:
+        if not CATALOG_PATH.is_file():
+            return []
+        with CATALOG_PATH.open("r", encoding="utf-8") as handle:
+            catalog = json.load(handle)
+    items = catalog.get("items", []) if isinstance(catalog, dict) else None
     if not isinstance(items, list):
-        raise SupabaseError("Il catalogo locale ha un formato non valido.")
+        raise RuntimeError("Il catalogo ha un formato non valido.")
     return items
 
 
+def _write_catalog(items: list[dict]) -> None:
+    body = json.dumps({"items": items}, ensure_ascii=False, indent=2).encode("utf-8")
+    if USE_R2:
+        r2.put_object(
+            Bucket=R2_BUCKET,
+            Key=CATALOG_KEY,
+            Body=body,
+            ContentType="application/json; charset=utf-8",
+            CacheControl="no-cache, no-store, must-revalidate",
+        )
+        return
+    temp_path = CATALOG_PATH.with_suffix(".tmp")
+    with temp_path.open("wb") as handle:
+        handle.write(body + b"\n")
+    temp_path.replace(CATALOG_PATH)
+
+
 def _is_valid_image(filename: str, content: bytes) -> bool:
-    extension = Path(filename).suffix.lower()
-    image_type = ALLOWED_IMAGE_TYPES.get(extension)
+    image_type = ALLOWED_IMAGE_TYPES.get(Path(filename).suffix.lower())
     return bool(content and image_type and image_type[1](content))
 
 
-def _public_image_url(path: str) -> str:
-    return f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_BUCKET}/{quote(path, safe='/')}"
+def _r2_public_url(key: str) -> str:
+    return f"{R2_PUBLIC_BASE_URL}/{quote(key, safe='/')}"
 
 
 def _valid_catalog_image_src(src: str) -> bool:
     parsed = urlparse(src)
     if parsed.scheme or parsed.netloc:
-        if not USE_SUPABASE or parsed.netloc != urlparse(SUPABASE_URL).netloc:
-            return False
-        prefix = f"/storage/v1/object/public/{SUPABASE_BUCKET}/"
-        return parsed.path.startswith(prefix)
+        # Public image URLs (including existing URLs during migration) must be HTTPS.
+        return parsed.scheme == "https" and bool(parsed.netloc) and not parsed.username and not parsed.password
+    if not src or src.startswith("/") or "\\" in src:
+        return False
+    parts = Path(src).parts
+    if len(parts) == 1:
+        return Path(src).name == src and Path(src).suffix.lower() in PUBLIC_EXTENSIONS - {".html", ".ico"}
     return (
-        bool(src)
-        and not src.startswith("/")
-        and Path(src).name == src
-        and Path(src).suffix.lower() in PUBLIC_EXTENSIONS - {".html", ".ico"}
+        len(parts) == 2
+        and parts[0] == "uploads"
+        and parts[1] not in {"", ".", ".."}
+        and Path(parts[1]).suffix.lower() in ALLOWED_IMAGE_TYPES
     )
 
 
@@ -279,7 +258,7 @@ def admin_page():
 def get_catalog():
     try:
         return jsonify({"items": _read_catalog()})
-    except (SupabaseError, OSError, json.JSONDecodeError) as exc:
+    except (RuntimeError, OSError, json.JSONDecodeError) as exc:
         app.logger.exception("Unable to read catalog.")
         return jsonify({"error": str(exc)}), 503
 
@@ -324,9 +303,9 @@ def save_catalog():
         _write_catalog(items)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    except (SupabaseError, OSError) as exc:
-        app.logger.exception("Unable to save catalog.")
-        return jsonify({"error": str(exc)}), 503
+    except Exception:
+        app.logger.exception("Unable to save catalog to R2.")
+        return jsonify({"error": "impossibile salvare il catalogo su Cloudflare"}), 503
     return jsonify({"ok": True, "items": items})
 
 
@@ -336,9 +315,7 @@ def upload_image():
     image = request.files.get("file")
     if image is None or not image.filename:
         return jsonify({"error": "nessun file"}), 400
-    extension = Path(image.filename).suffix.lower()
-    image_type = ALLOWED_IMAGE_TYPES.get(extension)
-    if image_type is None:
+    if Path(image.filename).suffix.lower() not in ALLOWED_IMAGE_TYPES:
         return jsonify({"error": "usa JPG, PNG, WEBP o GIF"}), 400
     content = image.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
@@ -350,38 +327,34 @@ def upload_image():
     except ImageProcessingError as exc:
         return jsonify({"error": str(exc)}), 400
 
-    if USE_SUPABASE:
-        object_path = f"artworks/{uuid.uuid4().hex}{extension}"
+    key = f"artworks/{uuid.uuid4().hex}{extension}"
+    if USE_R2:
         try:
-            _supabase_request(
-                f"storage/v1/object/{quote(SUPABASE_BUCKET, safe='')}/{quote(object_path, safe='/')}",
-                method="POST",
-                payload=content,
-                headers={
-                    "Content-Type": content_type,
-                    "x-upsert": "false",
-                    "cache-control": "31536000",
-                },
+            r2.put_object(
+                Bucket=R2_BUCKET,
+                Key=key,
+                Body=content,
+                ContentType=content_type,
+                CacheControl="public, max-age=31536000, immutable",
             )
-        except SupabaseError as exc:
-            app.logger.exception("Unable to upload image.")
-            return jsonify({"error": str(exc)}), 503
-        return jsonify({"src": _public_image_url(object_path), "format": extension.lstrip("."), "size": len(content)})
-
-    filename = f"{int(time.time())}-{uuid.uuid4().hex[:12]}{extension}"
-    try:
-        (UPLOAD_DIR / filename).write_bytes(content)
-    except OSError as exc:
-        app.logger.exception("Unable to save local image.")
-        return jsonify({"error": "impossibile salvare l'immagine"}), 500
-    return jsonify({"src": f"uploads/{filename}", "format": extension.lstrip("."), "size": len(content)})
+        except Exception:
+            app.logger.exception("Unable to upload image to Cloudflare R2.")
+            return jsonify({"error": "impossibile caricare l'immagine su Cloudflare"}), 503
+        src = _r2_public_url(key)
+    else:
+        filename = f"{int(time.time())}-{uuid.uuid4().hex[:12]}{extension}"
+        try:
+            (UPLOAD_DIR / filename).write_bytes(content)
+        except OSError:
+            app.logger.exception("Unable to save local image.")
+            return jsonify({"error": "impossibile salvare l'immagine"}), 500
+        src = f"uploads/{filename}"
+    return jsonify({"src": src, "format": extension.lstrip("."), "size": len(content)})
 
 
 @app.get("/uploads/<path:filename>")
 def local_upload(filename):
-    if USE_SUPABASE:
-        abort(404)
-    if Path(filename).suffix.lower() not in ALLOWED_IMAGE_TYPES:
+    if USE_R2 or Path(filename).suffix.lower() not in ALLOWED_IMAGE_TYPES:
         abort(404)
     return send_from_directory(UPLOAD_DIR, filename)
 
@@ -403,6 +376,6 @@ def static_asset(filename):
 if __name__ == "__main__":
     from waitress import serve
 
-    host = os.environ.get("MONKEYART_HOST", "127.0.0.1")
+    host = os.environ.get("MONKEYART_HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", os.environ.get("MONKEYART_PORT", "8787")))
     serve(app, host=host, port=port)
