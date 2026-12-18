@@ -365,7 +365,7 @@
 
     .cat-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
     .cat-card {
@@ -455,6 +455,15 @@
       font-size: clamp(1.45rem, 4vw, 1.9rem);
     }
     .zone-head p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .zone-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
     .zone-count {
       flex: none;
       color: var(--gold-bright);
@@ -751,7 +760,7 @@
         position: static;
         flex-direction: row;
         align-items: center;
-        gap: 22px;
+        gap: 12px;
         background: none;
         border: 0;
         padding: 0;
@@ -759,7 +768,7 @@
       nav a {
         padding: 0;
         border: 0;
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         opacity: 0.85;
       }
       .nav-whatsapp {
@@ -781,8 +790,8 @@
         flex-direction: row;
         max-width: none;
       }
-      .hero-buttons .button { width: auto; min-width: 210px; }
-      .cat-grid { grid-template-columns: repeat(3, 1fr); }
+      .hero-buttons .button { width: auto; min-width: 150px; flex: 1; padding-right: 12px; padding-left: 12px; font-size: 0.72rem; letter-spacing: 0.07em; }
+      .cat-grid { grid-template-columns: repeat(4, 1fr); }
       .cat-card { grid-template-columns: 70px 1fr 24px; }
       .cat-card-aceo {
         width: min(100%, 620px);
@@ -852,6 +861,7 @@
       <a href="#opere">Opere</a>
       <a href="#commissioni">Commissioni</a>
       <a href="#contatti">Contatti</a>
+      <a href="chi-sono">IO, CHI SONO?</a>
       <a href="https://wa.me/393492819854" target="_blank" rel="noopener noreferrer" class="nav-whatsapp js-wa" data-wa="Ciao MonkeyArt! Vorrei info su un'opera o una commissione.">WhatsApp</a>
     </nav>
   </header>
@@ -865,10 +875,11 @@
           <div class="eyebrow">Arte · Creatività · Personalizzazione</div>
           <h1>Realizzo<br />le tue idee.</h1>
           <p class="hero-description">
-            Creo quadri, ritratti e oggetti personalizzati.
+            Creo quadri, disegni e opere personalizzate.
             Trasformo le tue idee in creazioni artistiche uniche, realizzate a mano.
           </p>
           <div class="hero-buttons">
+            <a href="chi-sono" class="button button-outline">IO, CHI SONO?</a>
             <a href="#opere" class="button button-primary">Scopri le creazioni →</a>
             <a href="#commissioni" class="button button-outline">Contattami</a>
           </div>
@@ -883,47 +894,7 @@
           <div class="kicker">Cosa realizzo</div>
           <h2>Dall’idea all’opera</h2>
         </div>
-        <div class="cat-grid">
-          <a href="aceo-binder.html" class="cat-card cat-card-aceo">
-            <div class="cat-thumb"><img src="quadro3.jpg" alt="" /></div>
-            <div>
-              <h3>MonkeyCEO - ACEO card</h3>
-              <p>Sfoglia il raccoglitore.</p>
-            </div>
-            <span class="cat-go">→</span>
-          </a>
-          <a href="#zona-quadri" class="cat-card">
-            <div class="cat-thumb"><img src="quadroP2.jpg" alt="" /></div>
-            <div>
-              <h3>Quadri e ritratti</h3>
-              <p>Opere uniche su tela.</p>
-            </div>
-            <span class="cat-go">→</span>
-          </a>
-          <a href="#zona-oggetti" class="cat-card">
-            <div class="cat-thumb"><img src="quadro4.jpg" alt="" /></div>
-            <div>
-              <h3>Oggetti personalizzati</h3>
-              <p>Maglie, zainetti e altro.</p>
-            </div>
-            <span class="cat-go">→</span>
-          </a>
-          <a href="#zona-decorazioni" class="cat-card">
-            <div class="cat-thumb">
-              <div class="viz" aria-hidden="true">
-                <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
-                  <path d="M32 58V28" stroke="#2b1a0e" stroke-width="3"/>
-                  <path d="M32 30c-10-2-16-10-18-18 8 2 14 2 18 8 4-6 10-6 18-8-2 8-8 16-18 18z" fill="#2b1a0e"/>
-                </svg>
-              </div>
-            </div>
-            <div>
-              <h3>Decorazioni artistiche</h3>
-              <p>Legno, vetro e altro.</p>
-            </div>
-            <span class="cat-go">→</span>
-          </a>
-        </div>
+        <div class="cat-grid" id="categories-grid"></div>
       </div>
     </section>
 
@@ -937,53 +908,7 @@
           La collezione non è al momento disponibile. Riprova più tardi.
         </p>
 
-        <article class="work-zone" id="zona-quadri" aria-labelledby="zona-quadri-title">
-          <div class="zone-head">
-            <div>
-              <p class="zone-kicker">01 — Su tela</p>
-              <h3 id="zona-quadri-title">Quadri e ritratti</h3>
-              <p>Opere uniche su tela.</p>
-            </div>
-            <span class="zone-count" data-count="quadri"></span>
-          </div>
-          <div class="rail-frame">
-            <button type="button" class="rail-nav rail-prev" data-rail="quadri" data-dir="-1" aria-label="Opere precedenti" hidden>‹</button>
-            <div class="rail" data-zone="quadri" aria-label="Quadri e ritratti"></div>
-            <button type="button" class="rail-nav rail-next" data-rail="quadri" data-dir="1" aria-label="Opere successive" hidden>›</button>
-          </div>
-        </article>
-
-        <article class="work-zone" id="zona-oggetti" aria-labelledby="zona-oggetti-title">
-          <div class="zone-head">
-            <div>
-              <p class="zone-kicker">02 — Su misura</p>
-              <h3 id="zona-oggetti-title">Oggetti personalizzati</h3>
-              <p>Maglie, zainetti e altro.</p>
-            </div>
-            <span class="zone-count" data-count="oggetti"></span>
-          </div>
-          <div class="rail-frame">
-            <button type="button" class="rail-nav rail-prev" data-rail="oggetti" data-dir="-1" aria-label="Opere precedenti" hidden>‹</button>
-            <div class="rail" data-zone="oggetti" aria-label="Oggetti personalizzati"></div>
-            <button type="button" class="rail-nav rail-next" data-rail="oggetti" data-dir="1" aria-label="Opere successive" hidden>›</button>
-          </div>
-        </article>
-
-        <article class="work-zone" id="zona-decorazioni" aria-labelledby="zona-decorazioni-title">
-          <div class="zone-head">
-            <div>
-              <p class="zone-kicker">03 — Su legno e vetro</p>
-              <h3 id="zona-decorazioni-title">Decorazioni artistiche</h3>
-              <p>Legno, vetro e altro.</p>
-            </div>
-            <span class="zone-count" data-count="decorazioni"></span>
-          </div>
-          <div class="rail-frame">
-            <button type="button" class="rail-nav rail-prev" data-rail="decorazioni" data-dir="-1" aria-label="Opere precedenti" hidden>‹</button>
-            <div class="rail" data-zone="decorazioni" aria-label="Decorazioni artistiche"></div>
-            <button type="button" class="rail-nav rail-next" data-rail="decorazioni" data-dir="1" aria-label="Opere successive" hidden>›</button>
-          </div>
-        </article>
+        <div id="work-zones"></div>
       </div>
     </section>
 
@@ -1098,14 +1023,59 @@
     const intro = document.getElementById("site-intro");
     const nav = document.querySelector("nav");
     const menuToggle = document.querySelector(".menu-toggle");
-    const ZONES = ["quadri", "oggetti", "decorazioni"];
-    const ZONE_LABELS = {
-      quadri: "Quadri e ritratti",
-      oggetti: "Oggetti personalizzati",
-      decorazioni: "Decorazioni artistiche",
+    const ZONES = ["quadri", "disegni", "tele", "mini-tele", "monkeyceo", "pirografia", "incisioni-vetro", "personalizzazioni"];
+    const ZONE_DETAILS = {
+      quadri: { label: "Quadri", description: "Dipinti e opere originali.", image: "quadroP2.jpg" },
+      disegni: { label: "Disegni", description: "Disegni e ritratti realizzati a mano.", image: "quadro1.jpg" },
+      tele: { label: "Tele", description: "Creazioni artistiche su tela.", image: "quadroP1.jpg" },
+      "mini-tele": { label: "Mini Tele (5x8)", description: "Piccole opere nel formato 5x8.", image: "quadro5.jpg" },
+      monkeyceo: { label: "Monkeyceo (ACEO)", description: "Piccole opere da collezione.", image: "quadro3.jpg" },
+      pirografia: { label: "Pirografia", description: "Lavorazioni artistiche a pirografo.", image: "quadro4.jpg" },
+      "incisioni-vetro": { label: "Incisioni su vetro", description: "Decorazioni e incisioni su vetro.", image: "quadroP3.jpg" },
+      personalizzazioni: { label: "Personalizzazioni", description: "Creazioni su richiesta e su misura.", image: "quadroP2.jpg" },
     };
+    const ZONE_LABELS = Object.fromEntries(ZONES.map((zone) => [zone, ZONE_DETAILS[zone].label]));
     const worksById = new Map();
     const sheet = document.getElementById("work-sheet");
+
+    function buildSections() {
+      const categories = document.getElementById("categories-grid");
+      const zones = document.getElementById("work-zones");
+      ZONES.forEach((zone, index) => {
+        const detail = ZONE_DETAILS[zone];
+        const category = document.createElement("a");
+        category.className = "cat-card";
+        category.href = `#zona-${zone}`;
+        category.dataset.category = zone;
+        category.innerHTML = `<div class="cat-thumb"><img src="${detail.image}" alt="" loading="lazy"></div><div><h3></h3><p></p></div><span class="cat-go" aria-hidden="true">→</span>`;
+        category.querySelector("h3").textContent = detail.label;
+        category.querySelector("p").textContent = detail.description;
+        categories.appendChild(category);
+
+        const article = document.createElement("article");
+        article.className = "work-zone";
+        article.id = `zona-${zone}`;
+        article.setAttribute("aria-labelledby", `zona-${zone}-title`);
+        article.innerHTML = `
+          <div class="zone-head">
+            <div>
+              <p class="zone-kicker">${String(index + 1).padStart(2, "0")} — MonkeyArt</p>
+              <h3 id="zona-${zone}-title"></h3>
+              <p>${detail.description}</p>
+              ${zone === "monkeyceo" ? '<a class="zone-link" href="aceo-binder.html">Sfoglia il raccoglitore ACEO →</a>' : ""}
+            </div>
+            <span class="zone-count" data-count="${zone}"></span>
+          </div>
+          <div class="rail-frame">
+            <button type="button" class="rail-nav rail-prev" data-rail="${zone}" data-dir="-1" aria-label="Opere precedenti" hidden>‹</button>
+            <div class="rail" data-zone="${zone}" aria-label="${detail.label}"></div>
+            <button type="button" class="rail-nav rail-next" data-rail="${zone}" data-dir="1" aria-label="Opere successive" hidden>›</button>
+          </div>`;
+        article.querySelector("h3").textContent = detail.label;
+        zones.appendChild(article);
+      });
+    }
+    buildSections();
 
     function waLink(text) {
       return `${WA_BASE}?text=${encodeURIComponent(text)}`;
@@ -1119,11 +1089,13 @@
 
     function sortedCollection(items) {
       return items
-        .filter((item) => item.type === "collezione" && item.available !== false && item.src)
+        .filter((item) => ["collezione", "aceo"].includes(item.type) && item.available !== false && item.src)
         .sort((a, b) => (a.order || 0) - (b.order || 0));
     }
 
     function sectionOf(item) {
+      if (item.type === "aceo") return "monkeyceo";
+      if (item.section === "oggetti" || item.section === "decorazioni") return "personalizzazioni";
       return ZONES.includes(item.section) ? item.section : "quadri";
     }
 
@@ -1149,6 +1121,8 @@
         const count = document.querySelector(`[data-count="${zone}"]`);
         if (!rail) return;
         const zoneWorks = works.filter((item) => sectionOf(item) === zone);
+        const categoryImage = document.querySelector(`[data-category="${zone}"] .cat-thumb img`);
+        if (categoryImage && zoneWorks[0]) categoryImage.src = zoneWorks[0].src;
         if (count) {
           count.textContent = zoneWorks.length
             ? `${zoneWorks.length} ${zoneWorks.length === 1 ? "opera" : "opere"}`
