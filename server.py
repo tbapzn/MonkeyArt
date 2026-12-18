@@ -434,6 +434,6 @@ def static_asset(filename):
 if __name__ == "__main__":
     from waitress import serve
 
-    host = os.environ.get("MONKEYART_HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", os.environ.get("MONKEYART_PORT", "8787")))
-    serve(app, host=host, port=port)
+    print(f"MonkeyArt server listening on 0.0.0.0:{port}", flush=True)
+    serve(app, host="0.0.0.0", port=port)
