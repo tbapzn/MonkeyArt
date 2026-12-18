@@ -205,18 +205,37 @@
       </header>
 
       <div class="tabs">
-        <button class="tab is-on" data-tab="quadri" type="button">Quadri e ritratti</button>
-        <button class="tab" data-tab="oggetti" type="button">Oggetti personalizzati</button>
-        <button class="tab" data-tab="decorazioni" type="button">Decorazioni artistiche</button>
-        <button class="tab" data-tab="aceo" type="button">ACEO card</button>
+        <button class="tab is-on" data-tab="quadri" type="button">Quadri</button>
+        <button class="tab" data-tab="disegni" type="button">Disegni</button>
+        <button class="tab" data-tab="tele" type="button">Tele</button>
+        <button class="tab" data-tab="mini-tele" type="button">Mini Tele (5x8)</button>
+        <button class="tab" data-tab="monkeyceo" type="button">Monkeyceo (ACEO)</button>
+        <button class="tab" data-tab="pirografia" type="button">Pirografia</button>
+        <button class="tab" data-tab="incisioni-vetro" type="button">Incisioni su vetro</button>
+        <button class="tab" data-tab="personalizzazioni" type="button">Personalizzazioni</button>
+        <button class="tab" data-tab="about" type="button">Io, chi sono?</button>
       </div>
 
-      <p class="meta" id="tab-hint" style="margin:-6px 0 14px;">Apri una sezione e premi Aggiungi: la foto resta solo lì.</p>
-      <div class="btn-row" style="margin-bottom:16px;">
-        <button class="btn btn-gold" id="add-btn" type="button">+ Aggiungi</button>
+      <div id="catalog-controls">
+        <p class="meta" id="tab-hint" style="margin:-6px 0 14px;">Apri una sezione e premi Aggiungi: la foto resta solo lì.</p>
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button class="btn btn-gold" id="add-btn" type="button">+ Aggiungi</button>
+        </div>
+        <div class="grid" id="grid"></div>
       </div>
 
-      <div class="grid" id="grid"></div>
+      <section id="about-panel" class="hidden" style="padding-bottom:80px;">
+        <h2 style="font-family:'Playfair Display',serif;margin:12px 0 8px;">Io, chi sono?</h2>
+        <p class="meta">Questo testo sarà visibile nella pagina pubblica “Io, chi sono?”. Puoi usare più paragrafi.</p>
+        <label for="about-text">Testo di presentazione</label>
+        <textarea id="about-text" maxlength="10000" style="min-height:260px;"></textarea>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-gold" id="save-about" type="button">Salva testo</button>
+          <a class="btn" href="chi-sono">Vedi pagina</a>
+        </div>
+        <p class="error" id="about-error" hidden></p>
+        <p class="meta" id="about-status" role="status"></p>
+      </section>
     </div>
   </div>
 
@@ -238,9 +257,14 @@
       <div id="section-row">
         <label for="section">Sezione sul sito</label>
         <select id="section">
-          <option value="quadri">Quadri e ritratti</option>
-          <option value="oggetti">Oggetti personalizzati</option>
-          <option value="decorazioni">Decorazioni artistiche</option>
+          <option value="quadri">Quadri</option>
+          <option value="disegni">Disegni</option>
+          <option value="tele">Tele</option>
+          <option value="mini-tele">Mini Tele (5x8)</option>
+          <option value="monkeyceo">Monkeyceo (ACEO)</option>
+          <option value="pirografia">Pirografia</option>
+          <option value="incisioni-vetro">Incisioni su vetro</option>
+          <option value="personalizzazioni">Personalizzazioni</option>
         </select>
         <p class="meta" style="margin-top:6px;">Puoi spostarla in un’altra sezione in qualsiasi momento. Non verrà duplicata.</p>
       </div>
@@ -258,9 +282,14 @@
     const grid = document.getElementById("grid");
     const modal = document.getElementById("modal");
     const SECTIONS = {
-      quadri: "Quadri e ritratti",
-      oggetti: "Oggetti personalizzati",
-      decorazioni: "Decorazioni artistiche",
+      quadri: "Quadri",
+      disegni: "Disegni",
+      tele: "Tele",
+      "mini-tele": "Mini Tele (5x8)",
+      monkeyceo: "Monkeyceo (ACEO)",
+      pirografia: "Pirografia",
+      "incisioni-vetro": "Incisioni su vetro",
+      personalizzazioni: "Personalizzazioni",
     };
     let items = [];
     let tab = "quadri";
@@ -275,25 +304,26 @@
     }
 
     function sectionOf(item, fallback) {
+      if (item?.type === "aceo") return "monkeyceo";
       const value = item && item.section;
-      return SECTIONS[value] ? value : (SECTIONS[fallback] ? fallback : "quadri");
+      const migrated = value === "oggetti" || value === "decorazioni" ? "personalizzazioni" : value;
+      return SECTIONS[migrated] ? migrated : (SECTIONS[fallback] ? fallback : "quadri");
     }
 
     function updateChrome() {
       const add = document.getElementById("add-btn");
       const hint = document.getElementById("tab-hint");
-      if (tab === "aceo") {
-        add.textContent = "+ Aggiungi ACEO";
-        hint.textContent = "Le ACEO vanno nel raccoglitore, non nelle tre sezioni del sito.";
-      } else {
-        add.textContent = `+ Aggiungi in ${SECTIONS[tab]}`;
-        hint.textContent = `Le foto aggiunte qui compaiono solo in «${SECTIONS[tab]}».`;
-      }
+      const isAbout = tab === "about";
+      document.getElementById("catalog-controls").hidden = isAbout;
+      document.getElementById("about-panel").classList.toggle("hidden", !isAbout);
+      if (isAbout) return;
+      add.textContent = `+ Aggiungi in ${SECTIONS[tab]}`;
+      hint.textContent = `Le foto aggiunte qui compaiono solo in «${SECTIONS[tab]}».`;
     }
 
     function currentItems() {
       return items
-        .filter((item) => (tab === "aceo" ? item.type === "aceo" : item.type === "collezione" && sectionOf(item) === tab))
+        .filter((item) => (tab === "monkeyceo" ? item.type === "aceo" : item.type === "collezione" && sectionOf(item) === tab))
         .sort((a, b) => (a.order || 0) - (b.order || 0));
     }
 
@@ -301,7 +331,7 @@
       const list = currentItems();
       grid.innerHTML = "";
       if (!list.length) {
-        const where = tab === "aceo" ? "ACEO" : SECTIONS[tab];
+        const where = SECTIONS[tab];
         grid.innerHTML = `<div class="empty">Nessuna opera in «${where}».<br /><button class="btn btn-gold" id="empty-add" type="button" style="margin-top:16px;">+ Aggiungi foto</button></div>`;
         document.getElementById("empty-add")?.addEventListener("click", () => openModal(null));
         return;
@@ -321,7 +351,7 @@
             <div class="meta"></div>
             <div>
               <span class="chip ${item.available ? "on" : ""}">${item.available ? "Disponibile" : "Non disponibile"}</span>
-              ${tab !== "aceo" ? `<span class="chip">${SECTIONS[sectionOf(item)]}</span>` : ""}
+              <span class="chip">${SECTIONS[sectionOf(item)]}</span>
               ${item.hero ? `<span class="chip hero">Sfondo</span>` : ""}
             </div>
             <div class="btn-row" style="margin-top:10px;">
@@ -376,16 +406,16 @@
     function openModal(item) {
       editingId = item ? item.id : null;
       previewSrc = item?.src || "";
-      const section = item ? sectionOf(item, tab) : (tab === "aceo" ? "quadri" : tab);
+      const section = item ? sectionOf(item, tab) : tab;
       document.getElementById("modal-title").textContent = item
         ? "Modifica"
-        : (tab === "aceo" ? "Nuova ACEO" : `Nuova opera · ${SECTIONS[section]}`);
+        : `Nuova opera · ${SECTIONS[section]}`;
       document.getElementById("title").value = item?.title || "";
       document.getElementById("price").value = item?.price || "";
       document.getElementById("note").value = item?.note || "";
       document.getElementById("caption").value = item?.caption || "";
       document.getElementById("available").checked = item?.available !== false;
-      document.getElementById("section-row").hidden = tab === "aceo";
+      document.getElementById("section-row").hidden = false;
       document.getElementById("section").value = section;
       document.getElementById("file").value = "";
       const preview = document.getElementById("preview");
@@ -418,8 +448,8 @@
           src = uploaded.src;
         }
         if (!src) throw new Error("carica una foto");
-        const isAceo = tab === "aceo";
         const chosen = document.getElementById("section").value;
+        const isAceo = chosen === "monkeyceo";
         const section = isAceo ? "" : sectionOf({ section: chosen }, tab);
         const next = {
           id: editingId || crypto.randomUUID(),
@@ -439,8 +469,9 @@
         } else {
           items.push(next);
         }
-        if (!isAceo && section && section !== tab) {
-          tab = section;
+        const nextTab = isAceo ? "monkeyceo" : section;
+        if (nextTab && nextTab !== tab) {
+          tab = nextTab;
           document.querySelectorAll(".tab").forEach((el) => el.classList.toggle("is-on", el.dataset.tab === tab));
         }
         await persist();
@@ -459,8 +490,27 @@
         tab = btn.dataset.tab;
         document.querySelectorAll(".tab").forEach((el) => el.classList.toggle("is-on", el === btn));
         updateChrome();
-        render();
+        if (tab !== "about") render();
       });
+    });
+
+    document.getElementById("save-about").addEventListener("click", async () => {
+      const error = document.getElementById("about-error");
+      const status = document.getElementById("about-status");
+      error.hidden = true;
+      status.textContent = "";
+      try {
+        const data = await api("/api/about", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: document.getElementById("about-text").value }),
+        });
+        document.getElementById("about-text").value = data.text;
+        status.textContent = "Testo salvato.";
+      } catch (problem) {
+        error.textContent = problem.message;
+        error.hidden = false;
+      }
     });
 
     document.getElementById("login-form").addEventListener("submit", async (event) => {
@@ -487,8 +537,9 @@
     });
 
     async function enter() {
-      const catalog = await api("/api/catalog");
+      const [catalog, about] = await Promise.all([api("/api/catalog"), api("/api/about")]);
       items = catalog.items || [];
+      document.getElementById("about-text").value = about.text || "";
       loginView.classList.add("hidden");
       appView.classList.remove("hidden");
       updateChrome();
@@ -499,3 +550,4 @@
   </script>
 </body>
 </html>
+
