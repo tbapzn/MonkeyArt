@@ -27,6 +27,21 @@ DATA_DIR = Path(os.environ.get("MONKEYART_DATA_DIR", ROOT / "data")).resolve()
 UPLOAD_DIR = Path(os.environ.get("MONKEYART_UPLOAD_DIR", ROOT / "uploads")).resolve()
 CATALOG_PATH = DATA_DIR / "catalog.json"
 CATALOG_KEY = "catalog/site_catalog.json"
+DEFAULT_ABOUT_TEXT = ""
+MAX_ABOUT_LENGTH = 10_000
+CATALOG_SECTIONS = {
+    "quadri",
+    "disegni",
+    "tele",
+    "mini-tele",
+    "pirografia",
+    "incisioni-vetro",
+    "personalizzazioni",
+}
+LEGACY_SECTIONS = {
+    "oggetti": "personalizzazioni",
+    "decorazioni": "personalizzazioni",
+}
 
 APP_ENV = os.environ.get("APP_ENV", "development").lower()
 ADMIN_PASSWORD = os.environ.get("MONKEYART_ADMIN_PASSWORD", "")
@@ -109,14 +124,14 @@ ALLOWED_IMAGE_TYPES = {
 PUBLIC_EXTENSIONS = {".html", ".jpg", ".jpeg", ".png", ".webp", ".gif", ".ico"}
 
 
-def _read_catalog() -> list[dict]:
+def _read_catalog_document() -> dict:
     if USE_R2:
         try:
             response = r2.get_object(Bucket=R2_BUCKET, Key=CATALOG_KEY)
         except ClientError as exc:
             error = exc.response.get("Error", {})
             if error.get("Code") in {"NoSuchKey", "404", "NotFound"}:
-                return []
+                return {"items": [], "about": DEFAULT_ABOUT_TEXT}
             app.logger.exception("Unable to read catalog from R2.")
             raise RuntimeError("Catalogo Cloudflare non disponibile.") from exc
         try:
@@ -125,17 +140,24 @@ def _read_catalog() -> list[dict]:
             raise RuntimeError("Il catalogo R2 ha un formato non valido.") from exc
     else:
         if not CATALOG_PATH.is_file():
-            return []
+            return {"items": [], "about": DEFAULT_ABOUT_TEXT}
         with CATALOG_PATH.open("r", encoding="utf-8") as handle:
             catalog = json.load(handle)
     items = catalog.get("items", []) if isinstance(catalog, dict) else None
     if not isinstance(items, list):
         raise RuntimeError("Il catalogo ha un formato non valido.")
-    return items
+    about = catalog.get("about", DEFAULT_ABOUT_TEXT) if isinstance(catalog, dict) else DEFAULT_ABOUT_TEXT
+    if not isinstance(about, str):
+        raise RuntimeError("Il testo «Io, chi sono?» ha un formato non valido.")
+    return {"items": items, "about": about[:MAX_ABOUT_LENGTH]}
 
 
-def _write_catalog(items: list[dict]) -> None:
-    body = json.dumps({"items": items}, ensure_ascii=False, indent=2).encode("utf-8")
+def _read_catalog() -> list[dict]:
+    return _read_catalog_document()["items"]
+
+
+def _write_catalog(items: list[dict], about: str) -> None:
+    body = json.dumps({"items": items, "about": about}, ensure_ascii=False, indent=2).encode("utf-8")
     if USE_R2:
         r2.put_object(
             Bucket=R2_BUCKET,
@@ -185,8 +207,11 @@ def _clean_catalog(items: list) -> list[dict]:
             raise ValueError(f"La card in posizione {index + 1} non è valida.")
         kind = item.get("type") if item.get("type") in ("collezione", "aceo") else "collezione"
         section = str(item.get("section") or "").strip()
-        if kind != "collezione" or section not in ("quadri", "oggetti", "decorazioni"):
-            section = "" if kind != "collezione" else "quadri"
+        section = LEGACY_SECTIONS.get(section, section)
+        if kind == "aceo":
+            section = ""
+        elif section not in CATALOG_SECTIONS:
+            section = "quadri"
         src = str(item.get("src") or "").strip()[:2048]
         if not _valid_catalog_image_src(src):
             raise ValueError(f"Immagine non valida per la card in posizione {index + 1}.")
@@ -248,6 +273,11 @@ def public_home():
     return send_from_directory(ROOT, "monkeyart.html")
 
 
+@app.get("/chi-sono")
+def about_page():
+    return send_from_directory(ROOT, "chi-sono.html")
+
+
 @app.get("/admin")
 @app.get("/pannello")
 def admin_page():
@@ -261,6 +291,33 @@ def get_catalog():
     except (RuntimeError, OSError, json.JSONDecodeError) as exc:
         app.logger.exception("Unable to read catalog.")
         return jsonify({"error": str(exc)}), 503
+
+
+@app.get("/api/about")
+def get_about():
+    try:
+        return jsonify({"text": _read_catalog_document()["about"]})
+    except (RuntimeError, OSError, json.JSONDecodeError) as exc:
+        app.logger.exception("Unable to read the about text.")
+        return jsonify({"error": str(exc)}), 503
+
+
+@app.put("/api/about")
+@_admin_required
+def save_about():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
+        return jsonify({"error": "manca il testo"}), 400
+    if len(payload["text"]) > MAX_ABOUT_LENGTH:
+        return jsonify({"error": f"il testo non può superare {MAX_ABOUT_LENGTH} caratteri"}), 400
+    text = payload["text"].strip()
+    try:
+        catalog = _read_catalog_document()
+        _write_catalog(catalog["items"], text)
+    except Exception:
+        app.logger.exception("Unable to save the about text.")
+        return jsonify({"error": "impossibile salvare il testo su Cloudflare"}), 503
+    return jsonify({"ok": True, "text": text})
 
 
 @app.get("/api/me")
@@ -300,7 +357,8 @@ def save_catalog():
         return jsonify({"error": "manca items"}), 400
     try:
         items = _clean_catalog(payload["items"])
-        _write_catalog(items)
+        about = _read_catalog_document()["about"]
+        _write_catalog(items, about)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except Exception:
