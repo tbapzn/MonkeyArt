@@ -7,7 +7,7 @@
   <title>MonkeyArt — Realizzo le tue idee</title>
   <meta
     name="description"
-    content="MonkeyArt realizza disegni, quadri, caricature, pirografie, incisioni su vetro e personalizzazioni. Contattaci per commissioni e preventivi."
+    content="MonkeyArt realizza disegni, quadri, tele, mini tele, ACEO e pacchetti. Contattaci per commissioni e preventivi."
   />
 
   <style>
@@ -109,7 +109,7 @@
       align-items: center;
       gap: 14px;
     }
-    .intro-logo { width: min(72vw, 480px); height: auto; background: var(--intro-bg); }
+    .intro-logo { width: auto; height: min(68vh, 560px); max-width: min(82vw, 380px); object-fit: contain; background: var(--intro-bg); }
     .intro-credit {
       color: rgba(244, 238, 228, 0.72);
       font-size: 0.78rem;
@@ -169,7 +169,33 @@
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--gold-dim);
     }
-    .logo-img { height: 40px; width: auto; }
+    .logo-img { height: 52px; width: 52px; object-fit: cover; border-radius: 50%; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .cart-toggle {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--gold-bright);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cart-count {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #120e0b;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+    }
 
     nav {
       display: none;
@@ -267,6 +293,11 @@
       height: 100%;
       object-fit: cover;
       object-position: 42% 32%;
+    }
+    .hero-bg.is-logo img {
+      object-fit: contain;
+      object-position: center;
+      background: #070605;
     }
     .hero-bg::after {
       content: "";
@@ -392,11 +423,20 @@
       border-radius: 10px;
       overflow: hidden;
       background: #0a0908;
+      border: 1px solid rgba(196, 161, 90, 0.28);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
     }
     .cat-card-aceo .cat-thumb {
       width: 72px;
       height: 72px;
       border-radius: 12px;
+    }
+    .cat-thumb svg {
+      width: 36px;
+      height: 36px;
+      display: block;
     }
     .cat-thumb img,
     .cat-thumb .viz { width: 100%; height: 100%; object-fit: cover; }
@@ -561,36 +601,46 @@
       inset: 0;
       z-index: 90;
       display: grid;
-      place-items: end center;
-      padding: 16px 16px calc(16px + var(--safe-wa));
+      place-items: center;
+      padding: 18px 16px calc(18px + var(--safe-wa));
     }
     .work-sheet[hidden] { display: none; }
     .work-sheet-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(7, 6, 5, 0.42);
+      background: rgba(7, 6, 5, 0.82);
     }
     .work-sheet-card {
       position: relative;
       z-index: 1;
-      width: min(720px, 100%);
+      width: min(920px, 100%);
+      max-height: min(92svh, 920px);
+      overflow: auto;
       display: grid;
-      grid-template-columns: 96px 1fr;
-      gap: 14px;
-      padding: 14px;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
       border: 1px solid var(--border);
       border-radius: 18px;
       background: linear-gradient(165deg, #1a1512 0%, #100e0c 100%);
       box-shadow: 0 18px 50px rgba(0,0,0,0.45);
     }
     .work-sheet-thumb {
-      width: 96px;
-      height: 120px;
-      border-radius: 10px;
+      width: 100%;
+      min-height: 280px;
+      max-height: 62svh;
+      border-radius: 12px;
       overflow: hidden;
       background: #0a0908;
+      display: grid;
+      place-items: center;
     }
-    .work-sheet-thumb img { height: 100%; object-fit: cover; }
+    .work-sheet-thumb img {
+      width: 100%;
+      height: 100%;
+      max-height: 62svh;
+      object-fit: contain;
+    }
     .work-sheet-copy { min-width: 0; }
     .work-sheet-kicker {
       color: var(--gold);
@@ -600,12 +650,12 @@
     }
     .work-sheet-card h3 {
       font-family: "Playfair Display", serif;
-      font-size: 1.28rem;
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
       margin: 4px 0 6px;
     }
     .work-sheet-card p {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       font-style: italic;
       line-height: 1.5;
     }
@@ -616,6 +666,25 @@
       font-size: 0.78rem;
       color: var(--gold-bright);
       letter-spacing: 0.04em;
+    }
+    .package-works {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .package-works figure {
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0a0908;
+    }
+    .package-works img { aspect-ratio: 1; object-fit: cover; }
+    .package-works figcaption {
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
     }
     .work-sheet-actions {
       display: flex;
@@ -637,6 +706,58 @@
       border: 1px solid var(--border);
       border-radius: 50%;
       color: var(--gold-bright);
+      z-index: 2;
+      background: rgba(7,6,5,0.72);
+    }
+
+    .cart-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 92;
+      display: grid;
+      place-items: center;
+      padding: 18px 16px calc(18px + var(--safe-wa));
+    }
+    .cart-panel[hidden] { display: none; }
+    .cart-panel-backdrop { position: absolute; inset: 0; background: rgba(7,6,5,0.82); }
+    .cart-card {
+      position: relative;
+      z-index: 1;
+      width: min(560px, 100%);
+      max-height: min(88svh, 760px);
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #120f0d;
+    }
+    .cart-card h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+    .cart-empty { color: var(--muted); padding: 18px 0; }
+    .cart-list { display: grid; gap: 10px; margin: 14px 0; }
+    .cart-item {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .cart-item img { width: 64px; height: 80px; object-fit: cover; border-radius: 8px; }
+    .cart-item h3 { font-family: "Playfair Display", serif; font-size: 1.05rem; }
+    .cart-item p { color: var(--muted); font-size: 0.8rem; }
+    .cart-remove {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #ffb4a8;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
 
     /* =========================
@@ -728,7 +849,7 @@
     }
     footer strong { color: var(--gold); font-family: "Playfair Display", serif; }
     .footer-brand { display: flex; align-items: center; gap: 10px; }
-    .footer-brand img { width: auto; height: 26px; }
+    .footer-brand img { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; }
     .footer-credit a { color: var(--gold); }
 
     .wa-float {
@@ -793,6 +914,8 @@
       .hero-buttons .button { width: auto; min-width: 150px; flex: 1; padding-right: 12px; padding-left: 12px; font-size: 0.72rem; letter-spacing: 0.07em; }
       .cat-grid { grid-template-columns: repeat(4, 1fr); }
       .cat-card { grid-template-columns: 70px 1fr 24px; }
+      .cat-thumb { width: 70px; height: 70px; }
+      .cat-thumb svg { width: 44px; height: 44px; }
       .cat-card-aceo {
         width: min(100%, 620px);
         justify-self: center;
@@ -814,9 +937,10 @@
       .rail-card { flex-basis: 240px; }
       .rail-prev { left: -18px; }
       .rail-next { right: -18px; }
-      .work-sheet { place-items: end center; padding-bottom: 28px; }
-      .work-sheet-card { grid-template-columns: 132px 1fr; gap: 18px; padding: 18px; }
-      .work-sheet-thumb { width: 132px; height: 164px; }
+      .work-sheet { place-items: center; padding-bottom: 28px; }
+      .work-sheet-card { grid-template-columns: minmax(280px, 1.15fr) 0.85fr; gap: 22px; padding: 22px; align-items: start; }
+      .work-sheet-thumb { min-height: 420px; max-height: 74svh; }
+      .work-sheet-thumb img { max-height: 74svh; }
       footer { flex-direction: row; justify-content: space-between; text-align: left; }
       .wa-float { width: auto; height: auto; padding: 13px 16px; border-radius: 999px; display: inline-flex; gap: 8px; }
       .wa-float::after { content: "WhatsApp"; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -853,16 +977,21 @@
 
   <header>
     <a href="#" class="logo" aria-label="MonkeyArt home">
-      <img src="logo-monkeyart.png" alt="MonkeyArt" class="logo-img" />
+      <img src="logo-monkeyart-mark.png" alt="MonkeyArt" class="logo-img" />
     </a>
-    <button class="menu-toggle" type="button" aria-label="Apri menu" aria-expanded="false"><span></span></button>
+    <div class="header-actions">
+      <button class="cart-toggle" id="cart-toggle" type="button" aria-label="Apri carrello">
+        Carrello <span class="cart-count" id="cart-count">0</span>
+      </button>
+      <button class="menu-toggle" type="button" aria-label="Apri menu" aria-expanded="false"><span></span></button>
+    </div>
     <nav>
       <a href="#servizi">Servizi</a>
       <a href="#opere">Opere</a>
       <a href="#commissioni">Commissioni</a>
       <a href="#contatti">Contatti</a>
-      <a href="chi-sono">IO, CHI SONO?</a>
-      <a href="https://wa.me/393492819854" target="_blank" rel="noopener noreferrer" class="nav-whatsapp js-wa" data-wa="Ciao MonkeyArt! Vorrei info su un'opera o una commissione.">WhatsApp</a>
+      <a href="biografia">Biografia</a>
+      <a href="https://wa.me/393492819854" target="_blank" rel="noopener noreferrer" class="nav-whatsapp js-wa" data-wa="commission">WhatsApp</a>
     </nav>
   </header>
 
@@ -879,7 +1008,7 @@
             Trasformo le tue idee in creazioni artistiche uniche, realizzate a mano.
           </p>
           <div class="hero-buttons">
-            <a href="chi-sono" class="button button-outline">IO, CHI SONO?</a>
+            <a href="biografia" class="button button-outline">Biografia</a>
             <a href="#opere" class="button button-primary">Scopri le creazioni →</a>
             <a href="#commissioni" class="button button-outline">Contattami</a>
           </div>
@@ -949,7 +1078,7 @@
             href="https://wa.me/393492819854"
             target="_blank"
             rel="noopener noreferrer"
-            data-wa="Ciao MonkeyArt! Vorrei commissionare un'opera personalizzata. Possiamo parlare di soggetto e preventivo?"
+            data-wa="commission"
           >Scrivimi su WhatsApp</a>
         </div>
       </div>
@@ -965,7 +1094,7 @@
           href="https://wa.me/393492819854"
           target="_blank"
           rel="noopener noreferrer"
-          data-wa="Ciao MonkeyArt! Vorrei info su un'opera o una commissione."
+          data-wa="info"
         >Contattami ora →</a>
       </div>
     </section>
@@ -984,10 +1113,26 @@
           <span id="sheet-price"></span>
           <span id="sheet-index"></span>
         </div>
+        <div class="package-works" id="sheet-works" hidden></div>
         <div class="work-sheet-actions">
-          <a class="button button-primary" id="sheet-wa" target="_blank" rel="noopener noreferrer">La voglio su WhatsApp</a>
+          <button class="button button-primary" id="sheet-cart" type="button">Aggiungi al carrello</button>
+          <a class="button button-outline" id="sheet-wa" target="_blank" rel="noopener noreferrer">Chiedi su WhatsApp</a>
           <a class="button button-outline" href="#commissioni" data-close-sheet>Commissione simile</a>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cart-panel" id="cart-panel" hidden>
+    <div class="cart-panel-backdrop" data-close-cart></div>
+    <div class="cart-card" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <button type="button" class="work-sheet-close" data-close-cart aria-label="Chiudi carrello">×</button>
+      <h2 id="cart-title">Carrello</h2>
+      <p class="cart-empty" id="cart-empty">Il carrello è vuoto. Apri un’opera e aggiungila qui.</p>
+      <div class="cart-list" id="cart-list"></div>
+      <div class="work-sheet-actions">
+        <a class="button button-primary" id="cart-wa" target="_blank" rel="noopener noreferrer">Invia richiesta su WhatsApp</a>
+        <button class="button button-outline" id="cart-clear" type="button">Svuota carrello</button>
       </div>
     </div>
   </div>
@@ -997,7 +1142,7 @@
     href="https://wa.me/393492819854"
     target="_blank"
     rel="noopener noreferrer"
-    data-wa="Ciao MonkeyArt! Vorrei info su un'opera o una commissione."
+    data-wa="info"
     aria-label="Scrivi su WhatsApp"
   >
     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1007,7 +1152,7 @@
 
   <footer>
     <div class="footer-brand">
-      <img src="logo-monkeyart.png" alt="MonkeyArt" />
+      <img src="logo-monkeyart-mark.png" alt="MonkeyArt" />
       <span>© 2026 <strong>MonkeyArt</strong></span>
     </div>
     <span>Arte originale </span>
@@ -1019,35 +1164,144 @@
 
   <script>
     const WA_BASE = "https://wa.me/393492819854";
+    const CART_KEY = "monkeyart-cart";
     const header = document.querySelector("header");
     const intro = document.getElementById("site-intro");
     const nav = document.querySelector("nav");
     const menuToggle = document.querySelector(".menu-toggle");
-    const ZONES = ["quadri", "disegni", "tele", "mini-tele", "monkeyceo", "pirografia", "incisioni-vetro", "personalizzazioni"];
+    const ZONES = ["quadri", "disegni", "tele", "mini-tele", "monkeyceo", "altre-opere", "pacchetti"];
     const ZONE_DETAILS = {
       quadri: { label: "Quadri", description: "Dipinti e opere originali.", image: "quadroP2.jpg" },
       disegni: { label: "Disegni", description: "Disegni e ritratti realizzati a mano.", image: "quadro1.jpg" },
       tele: { label: "Tele", description: "Creazioni artistiche su tela.", image: "quadroP1.jpg" },
-      "mini-tele": { label: "Mini Tele (5x8)", description: "Piccole opere nel formato 5x8.", image: "quadro5.jpg" },
+      "mini-tele": { label: "Mini Tele", description: "Piccole opere su tela.", image: "quadro5.jpg" },
       monkeyceo: { label: "Monkeyceo (ACEO)", description: "Piccole opere da collezione.", image: "quadro3.jpg" },
-      pirografia: { label: "Pirografia", description: "Lavorazioni artistiche a pirografo.", image: "quadro4.jpg" },
-      "incisioni-vetro": { label: "Incisioni su vetro", description: "Decorazioni e incisioni su vetro.", image: "quadroP3.jpg" },
-      personalizzazioni: { label: "Personalizzazioni", description: "Creazioni su richiesta e su misura.", image: "quadroP2.jpg" },
+      "altre-opere": { label: "Altre opere", description: "Altre creazioni originali MonkeyArt.", image: "quadro1.jpg" },
+      pacchetti: { label: "Pacchetti", description: "Più opere raccolte in un unico pacchetto.", image: "quadroP3.jpg" },
+    };
+    const ZONE_ICONS = {
+      quadri: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7" y="8" width="34" height="28" rx="2" stroke="currentColor" stroke-width="2.2"/><rect x="12" y="13" width="24" height="18" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M16 27c3-5 7-6 11-3 2-3 5-4 8-2" stroke="#1f6b45" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      disegni: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M13 35 31 9l7 5-18 26-9 2 2-7Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M29 12.5 36 17.5" stroke="currentColor" stroke-width="2.2"/><path d="M11 39c7 1 13-1 18-5" stroke="#1f6b45" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      tele: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="14" y="6" width="20" height="18" rx="1.5" stroke="currentColor" stroke-width="2.2"/><path d="M24 24v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M15 41 24 29l9 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 41h24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18 11h12" stroke="#1f6b45" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      "mini-tele": `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="2" stroke="currentColor" stroke-width="2.2"/><rect x="17" y="17" width="14" height="14" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M12 18v-6h6M36 30v6h-6" stroke="#1f6b45" stroke-width="2" stroke-linecap="round"/></svg>`,
+      monkeyceo: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="13" y="6" width="22" height="36" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="M24 15.2 25.6 19h4l-3.2 2.4 1.2 3.8L24 22.8l-3.6 2.4 1.2-3.8L18.4 19h4L24 15.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.4" stroke="#1f6b45" stroke-width="1.7"/></svg>`,
+      "altre-opere": `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 7v9M24 32v9M7 24h9M32 24h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="m13.5 13.5 6 6M28.5 28.5l6 6M34.5 13.5l-6 6M19.5 28.5l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17 29c4.5-8 11-8 15-1.5" stroke="#1f6b45" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      pacchetti: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="9" y="20" width="30" height="9" rx="1.5" stroke="currentColor" stroke-width="2.2"/><rect x="12" y="29" width="24" height="9" rx="1.5" stroke="currentColor" stroke-width="2.2"/><path d="M24 16v22" stroke="#1f6b45" stroke-width="1.8" stroke-linecap="round"/><path d="M24 16c-4 0-7-2-7-4.5S20 8 24 12c4-4 7-2.8 7-.5S28 16 24 16Z" stroke="#1f6b45" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
     };
     const ZONE_LABELS = Object.fromEntries(ZONES.map((zone) => [zone, ZONE_DETAILS[zone].label]));
     const worksById = new Map();
     const sheet = document.getElementById("work-sheet");
+    const cartPanel = document.getElementById("cart-panel");
+    let currentSheetItem = null;
+    let cart = loadCart();
+
+    function loadCart() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch (_error) {
+        return [];
+      }
+    }
+
+    function saveCart() {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      const count = document.getElementById("cart-count");
+      if (count) count.textContent = String(cart.length);
+    }
+
+    function itemKindLabel(item) {
+      if (item.type === "pacchetto") return "Pacchetto";
+      if (item.type === "aceo") return "ACEO";
+      return "Opera";
+    }
+
+    function describeItem(item, index) {
+      const lines = [
+        `${index ? `${index}) ` : ""}${itemKindLabel(item)} — ${item.title || "Senza titolo"}`,
+        `   Sezione: ${ZONE_LABELS[item.zone] || ZONE_LABELS[sectionOf(item)] || "Collezione"}`,
+      ];
+      if (item.note) lines.push(`   Tecnica / nota: ${item.note}`);
+      if (item.price) lines.push(`   Prezzo: ${item.price}`);
+      lines.push(`   Disponibilità: ${item.available === false ? "non disponibile" : "disponibile"}`);
+      if (item.type === "pacchetto" && Array.isArray(item.works) && item.works.length) {
+        lines.push("   Contiene:");
+        item.works.forEach((work) => {
+          lines.push(`   - ${work.title || "Opera"}${work.note ? ` (${work.note})` : ""}`);
+        });
+      }
+      return lines.join("\n");
+    }
+
+    function generalMessage(kind) {
+      if (kind === "commission") {
+        return [
+          "Ciao MonkeyArt!",
+          "",
+          "Ti contatto dal sito per una commissione personalizzata.",
+          "Vorrei parlare di soggetto, formato e preventivo.",
+          "",
+          "Resto in attesa di un tuo riscontro.",
+          "Grazie!",
+        ].join("\n");
+      }
+      return [
+        "Ciao MonkeyArt!",
+        "",
+        "Ti contatto dal sito per informazioni su opere o commissioni.",
+        "Vorrei capire disponibilità, prezzi e tempi.",
+        "",
+        "Resto in attesa di un tuo riscontro.",
+        "Grazie!",
+      ].join("\n");
+    }
+
+    function inquireMessage(item) {
+      return [
+        "Ciao MonkeyArt!",
+        "",
+        "Ti contatto dal sito per questa richiesta:",
+        "",
+        describeItem(item),
+        "",
+        item.type === "pacchetto"
+          ? "Vorrei sapere se il pacchetto è ancora disponibile e come procedere per l'acquisto."
+          : "Vorrei sapere se l'opera è ancora disponibile e come procedere per l'acquisto.",
+        "",
+        "Grazie!",
+      ].join("\n");
+    }
+
+    function cartMessage() {
+      const lines = [
+        "Ciao MonkeyArt!",
+        "",
+        "Ti invio il mio carrello dal sito. Vorrei disponibilità e dettagli per:",
+        "",
+      ];
+      cart.forEach((item, index) => {
+        lines.push(describeItem(item, index + 1));
+        lines.push("");
+      });
+      lines.push(`Totale voci nel carrello: ${cart.length}`);
+      lines.push("");
+      lines.push("Resto in attesa di conferma su disponibilità e modalità di acquisto.");
+      lines.push("Grazie!");
+      return lines.join("\n");
+    }
 
     function buildSections() {
       const categories = document.getElementById("categories-grid");
       const zones = document.getElementById("work-zones");
+      categories.innerHTML = "";
+      zones.innerHTML = "";
       ZONES.forEach((zone, index) => {
         const detail = ZONE_DETAILS[zone];
         const category = document.createElement("a");
         category.className = "cat-card";
         category.href = `#zona-${zone}`;
         category.dataset.category = zone;
-        category.innerHTML = `<div class="cat-thumb"><img src="${detail.image}" alt="" loading="lazy"></div><div><h3></h3><p></p></div><span class="cat-go" aria-hidden="true">→</span>`;
+        category.innerHTML = `<div class="cat-thumb">${ZONE_ICONS[zone] || ""}</div><div><h3></h3><p></p></div><span class="cat-go" aria-hidden="true">→</span>`;
         category.querySelector("h3").textContent = detail.label;
         category.querySelector("p").textContent = detail.description;
         categories.appendChild(category);
@@ -1074,6 +1328,10 @@
         article.querySelector("h3").textContent = detail.label;
         zones.appendChild(article);
       });
+      ZONES.forEach((zone) => {
+        const rail = document.querySelector(`[data-zone="${zone}"]`);
+        rail?.addEventListener("scroll", () => updateRailNav(zone), { passive: true });
+      });
     }
     buildSections();
 
@@ -1082,25 +1340,40 @@
     }
 
     document.querySelectorAll(".js-wa").forEach((link) => {
-      const text = link.getAttribute("data-wa");
-      if (!text) return;
-      link.href = waLink(text);
+      const kind = link.getAttribute("data-wa");
+      if (!kind) return;
+      link.href = waLink(generalMessage(kind));
     });
 
     function sortedCollection(items) {
       return items
-        .filter((item) => ["collezione", "aceo"].includes(item.type) && item.available !== false && item.src)
+        .filter((item) => ["collezione", "aceo", "pacchetto"].includes(item.type) && item.available !== false && item.src)
         .sort((a, b) => (a.order || 0) - (b.order || 0));
     }
 
     function sectionOf(item) {
       if (item.type === "aceo") return "monkeyceo";
-      if (item.section === "oggetti" || item.section === "decorazioni") return "personalizzazioni";
+      if (item.type === "pacchetto") return "pacchetti";
+      if (["oggetti", "decorazioni", "personalizzazioni", "pirografia", "incisioni-vetro"].includes(item.section)) return "altre-opere";
       return ZONES.includes(item.section) ? item.section : "quadri";
     }
 
-    function inquireMessage(item) {
-      return `Ciao MonkeyArt! Sono interessato all'opera «${item.title}»${item.price ? ` (${item.price})` : ""}. È ancora disponibile?`;
+    function sortZonesByFill(items) {
+      const works = sortedCollection(items);
+      const counts = Object.fromEntries(ZONES.map((zone) => [zone, works.filter((item) => sectionOf(item) === zone).length]));
+      const ordered = [...ZONES].sort((a, b) => counts[b] - counts[a] || ZONES.indexOf(a) - ZONES.indexOf(b));
+      const categories = document.getElementById("categories-grid");
+      const zones = document.getElementById("work-zones");
+      ordered.forEach((zone, index) => {
+        const category = categories.querySelector(`[data-category="${zone}"]`);
+        const article = document.getElementById(`zona-${zone}`);
+        if (category) categories.appendChild(category);
+        if (article) {
+          const kicker = article.querySelector(".zone-kicker");
+          if (kicker) kicker.textContent = `${String(index + 1).padStart(2, "0")} — MonkeyArt`;
+          zones.appendChild(article);
+        }
+      });
     }
 
     function updateRailNav(zone) {
@@ -1116,21 +1389,21 @@
     function renderCatalog(items) {
       const works = sortedCollection(items);
       worksById.clear();
+      sortZonesByFill(items);
       ZONES.forEach((zone) => {
         const rail = document.querySelector(`[data-zone="${zone}"]`);
         const count = document.querySelector(`[data-count="${zone}"]`);
         if (!rail) return;
         const zoneWorks = works.filter((item) => sectionOf(item) === zone);
-        const categoryImage = document.querySelector(`[data-category="${zone}"] .cat-thumb img`);
-        if (categoryImage && zoneWorks[0]) categoryImage.src = zoneWorks[0].src;
         if (count) {
-          count.textContent = zoneWorks.length
-            ? `${zoneWorks.length} ${zoneWorks.length === 1 ? "opera" : "opere"}`
-            : "";
+          const noun = zone === "pacchetti"
+            ? (zoneWorks.length === 1 ? "pacchetto" : "pacchetti")
+            : (zoneWorks.length === 1 ? "opera" : "opere");
+          count.textContent = zoneWorks.length ? `${zoneWorks.length} ${noun}` : "";
         }
         rail.innerHTML = "";
         if (!zoneWorks.length) {
-          rail.innerHTML = `<p class="zone-empty">Nessuna opera in questa sezione, per ora.</p>`;
+          rail.innerHTML = `<p class="zone-empty">${zone === "pacchetti" ? "Nessun pacchetto in questa sezione, per ora." : "Nessuna opera in questa sezione, per ora."}</p>`;
           updateRailNav(zone);
           return;
         }
@@ -1156,6 +1429,7 @@
     function openSheet(id) {
       const item = worksById.get(id);
       if (!item || !sheet) return;
+      currentSheetItem = item;
       document.getElementById("sheet-image").src = item.src;
       document.getElementById("sheet-image").alt = item.title;
       document.getElementById("sheet-note").textContent = item.note || ZONE_LABELS[item.zone];
@@ -1166,11 +1440,85 @@
       document.getElementById("sheet-price").textContent = item.price || "Disponibile";
       document.getElementById("sheet-index").textContent = `${String(item.index + 1).padStart(2, "0")} / ${String(item.total).padStart(2, "0")}`;
       document.getElementById("sheet-wa").href = waLink(inquireMessage(item));
+      const worksBox = document.getElementById("sheet-works");
+      const packageWorks = Array.isArray(item.works) ? item.works : [];
+      worksBox.innerHTML = "";
+      worksBox.hidden = item.type !== "pacchetto" || !packageWorks.length;
+      packageWorks.forEach((work) => {
+        const figure = document.createElement("figure");
+        figure.innerHTML = `<img alt=""><figcaption></figcaption>`;
+        figure.querySelector("img").src = work.src;
+        figure.querySelector("img").alt = work.title || "";
+        figure.querySelector("figcaption").textContent = work.title || "Opera";
+        worksBox.appendChild(figure);
+      });
+      const cartBtn = document.getElementById("sheet-cart");
+      const already = cart.some((entry) => entry.id === item.id);
+      cartBtn.textContent = already ? "Già nel carrello" : "Aggiungi al carrello";
+      cartBtn.disabled = already;
       sheet.hidden = false;
+      document.body.style.overflow = "hidden";
     }
 
     function closeSheet() {
       if (sheet) sheet.hidden = true;
+      if (!cartPanel || cartPanel.hidden) document.body.style.overflow = "";
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cart-list");
+      const empty = document.getElementById("cart-empty");
+      const wa = document.getElementById("cart-wa");
+      list.innerHTML = "";
+      empty.hidden = cart.length > 0;
+      wa.hidden = cart.length === 0;
+      wa.href = cart.length ? waLink(cartMessage()) : "#";
+      cart.forEach((item) => {
+        const row = document.createElement("article");
+        row.className = "cart-item";
+        row.innerHTML = `<img alt=""><div><h3></h3><p></p></div><button class="cart-remove" type="button">Togli</button>`;
+        row.querySelector("img").src = item.src;
+        row.querySelector("img").alt = item.title;
+        row.querySelector("h3").textContent = item.title;
+        row.querySelector("p").textContent = [itemKindLabel(item), item.price, ZONE_LABELS[item.zone]].filter(Boolean).join(" · ");
+        row.querySelector("button").addEventListener("click", () => {
+          cart = cart.filter((entry) => entry.id !== item.id);
+          saveCart();
+          renderCart();
+        });
+        list.appendChild(row);
+      });
+      saveCart();
+    }
+
+    function openCart() {
+      renderCart();
+      cartPanel.hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCart() {
+      cartPanel.hidden = true;
+      if (!sheet || sheet.hidden) document.body.style.overflow = "";
+    }
+
+    function addCurrentToCart() {
+      if (!currentSheetItem) return;
+      if (!cart.some((entry) => entry.id === currentSheetItem.id)) {
+        cart.push({
+          id: currentSheetItem.id,
+          type: currentSheetItem.type,
+          title: currentSheetItem.title,
+          price: currentSheetItem.price,
+          note: currentSheetItem.note,
+          src: currentSheetItem.src,
+          zone: currentSheetItem.zone,
+          available: currentSheetItem.available,
+          works: currentSheetItem.works || [],
+        });
+        saveCart();
+      }
+      openSheet(currentSheetItem.id);
     }
 
     document.getElementById("opere")?.addEventListener("click", (event) => {
@@ -1187,25 +1535,42 @@
       if (card?.dataset.id) openSheet(card.dataset.id);
     });
 
-    ZONES.forEach((zone) => {
-      const rail = document.querySelector(`[data-zone="${zone}"]`);
-      rail?.addEventListener("scroll", () => updateRailNav(zone), { passive: true });
-    });
     window.addEventListener("resize", () => ZONES.forEach(updateRailNav));
 
     sheet?.addEventListener("click", (event) => {
       if (event.target.closest("[data-close-sheet]")) closeSheet();
     });
+    cartPanel?.addEventListener("click", (event) => {
+      if (event.target.closest("[data-close-cart]")) closeCart();
+    });
+    document.getElementById("cart-toggle")?.addEventListener("click", openCart);
+    document.getElementById("sheet-cart")?.addEventListener("click", addCurrentToCart);
+    document.getElementById("cart-clear")?.addEventListener("click", () => {
+      cart = [];
+      saveCart();
+      renderCart();
+    });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeSheet();
+      if (event.key !== "Escape") return;
+      closeSheet();
+      closeCart();
     });
 
-    function applyHero(items) {
+    function applyHero(items, heroBackground) {
       const photo = document.getElementById("hero-photo");
+      const heroBg = document.querySelector(".hero-bg");
       if (!photo) return;
+      if (heroBackground === "logo") {
+        photo.src = "logo-monkeyart.png";
+        heroBg?.classList.add("is-logo");
+        return;
+      }
+      heroBg?.classList.remove("is-logo");
       const hero = (items || []).find((item) => item.hero && item.src);
       photo.src = hero ? hero.src : "quadroP1.jpg";
     }
+
+    saveCart();
 
     fetch("/api/catalog")
       .then((res) => {
@@ -1214,7 +1579,7 @@
       })
       .then((data) => {
         const items = data.items || [];
-        applyHero(items);
+        applyHero(items, data.heroBackground);
         renderCatalog(items);
       })
       .catch((error) => {
